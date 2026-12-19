@@ -1,0 +1,3 @@
+# Archive and portfolio reports
+
+An archive-based report rewrites presentation, not test history. Reuse only media and observations from the exact archived comparison; classify absent evidence as `unknown` unless the record explicitly says a target was not run. Treat reconstructed graphics as illustrations and label them on the image and in the caption. Derive the portfolio report from a separate allowlisted input and verify no internal paths, ticket IDs, candidate fingerprints, or original screenshots leak. Use the evidence renderer described in `evidence/README.md`; run its fixture tests, then open the exact local outputs and test media playback, QA navigation, and narrow-width overflow.

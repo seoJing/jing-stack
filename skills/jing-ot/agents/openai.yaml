@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-ot"
+  short_description: "Codex와 Claude Code 구독, 검증 도구, 문서 연결 상태 점검"
+  default_prompt: "$jing-ot 환경을 먼저 점검하고 사용할 모델과 도구를 같이 골라 줘."

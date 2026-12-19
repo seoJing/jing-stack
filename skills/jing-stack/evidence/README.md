@@ -27,6 +27,7 @@ const result = await captureEvidence({
   title: 'Counter interaction',
   // chromePath: '/path/to/Google Chrome',
   // headless: false,
+  // viewport: { width: 390, height: 844 }, // both positive integers; default 800 × 450; not a physical device
 }, async (page) => {
   const count = page.locator('output');
   assert.equal(await count.textContent(), 'Count: 0');

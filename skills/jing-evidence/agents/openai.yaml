@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-evidence"
+  short_description: "동일한 조건에서 실제 화면을 캡처하고 녹화와 로컬 리포트를 검증"
+  default_prompt: "$jing-evidence 현재 화면의 재현 시나리오를 확인하고 전후 증거와 로컬 리포트를 만들어 줘."

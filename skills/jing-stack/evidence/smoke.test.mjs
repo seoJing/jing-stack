@@ -10,6 +10,19 @@ import { chromium } from 'playwright';
 
 const fixture = new URL('./demo.html', import.meta.url).href;
 
+test('rejects invalid viewport dimensions before launching Chrome', async () => {
+  const { captureEvidence } = await import('./index.mjs');
+  const options = { outputDir: tmpdir(), url: fixture, chromePath: join(tmpdir(), 'missing-chrome') };
+  for (const viewport of [
+    null, { width: 390 }, { height: 844 }, { width: 0, height: 844 },
+    { width: 390, height: -1 }, { width: 390.5, height: 844 }, { width: 390, height: '844' },
+  ]) {
+    await assert.rejects(captureEvidence({ ...options, viewport }, () => {}), {
+      name: 'TypeError', message: /viewport.*positive integers/,
+    });
+  }
+});
+
 test('records a real click, renders local media, and reports pass/fail', { timeout: 45_000 }, async (t) => {
   const { captureEvidence } = await import('./index.mjs');
   const outputDir = process.env.JING_STACK_EVIDENCE_DIR || await mkdtemp(join(tmpdir(), 'jing-stack-evidence-'));
@@ -56,11 +69,15 @@ test('records a real click, renders local media, and reports pass/fail', { timeo
   assert.equal(await page.locator('video').evaluate((video) => video.videoWidth), 800);
   await page.locator('video').evaluate((video) => video.play());
   await page.waitForFunction(() => document.querySelector('video').currentTime > 0.2);
-  const failed = await captureEvidence({ outputDir, url: fixture }, async (page) => {
+  const viewport = { width: 390, height: 844 };
+  const failed = await captureEvidence({ outputDir, url: fixture, viewport }, async (page) => {
     await page.waitForTimeout(350);
     assert.fail('expected <test> failure');
   });
   assert.equal(failed.status, 'failed');
+  for (const path of [failed.before, failed.video, failed.after]) {
+    assert.deepEqual(probe(path, 'stream=width,height').streams[0], viewport);
+  }
   assert.match(await readFile(failed.report, 'utf8'), /expected &lt;test&gt; failure/);
   await writeFile(join(outputDir, 'verification.json'), JSON.stringify({
     fixture: fileURLToPath(fixture), chrome: browser.version(), result, failed, video,

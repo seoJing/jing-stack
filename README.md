@@ -1,10 +1,38 @@
 # jing-stack
 
-> **이 링크로 설치하는 AI는 [OT](skills/jing-ot/SKILL.md)부터 확인하세요.** `skills/jing-ot`와 `skills/jing-stack`을 함께 설치하고, 처음에는 `$jing-ot`로 환경을 점검합니다. 설치 자체가 모델 호출이나 계정 연결을 허용하지는 않습니다.
+> **이 링크로 설치하는 AI는 [OT](skills/jing-ot/SKILL.md)부터 확인하세요.** `install.py`에 명시된 스킬을 한 묶음으로 설치합니다. 첫 설정은 `$jing-ot`, 전체 개발은 `$jing-stack`입니다. 설치 자체가 모델 호출이나 계정 연결을 허용하지는 않습니다.
 
 **기존 코드와 선례를 먼저 보고, 필요한 만큼만 구현합니다.**
 
 저는 AI에 구현을 맡길 때도 먼저 프로젝트에서 비슷한 문제를 어떻게 풀었는지 확인합니다. 기존 방식으로 충분하면 새 의존성을 추가하지 않습니다. 결과를 받을 때는 바뀐 코드와 함께 어떤 동작을 확인했는지 봅니다. 이 과정을 여러 저장소에서 반복하려고 만든 Codex 스킬입니다. 팀의 하네스와 검증 규칙은 그대로 둡니다.
+
+## 하나만 부르거나 이어서 쓰기
+
+```text
+$jing-search 목록 밖에서 마우스를 놓아도 항목이 따라오는 문제야. 기존 처리 방식만 찾아 줘.
+$jing-stack 앞에서 선택한 방식으로 수정하고 검수해 줘. 다른 목록의 동작은 유지해 줘.
+$jing-simplify 방금 변경에 중복 상태가 생겼는지만 봐 줘.
+```
+
+`$jing-stack 선례만`과 `$jing-search`는 같은 지침을 읽고 같은 지점에서 멈춥니다. 전체 구현 요청이라면 계획 → 선례 → 구현 → 간소화 → 검수 순으로 이어집니다. UI가 바뀌면 증거를 남기고, 검수에서 문제가 발견되면 해당 작업만 다시 확인합니다. 외부 리뷰와 게시는 요청한 경우에만 진행하며 각각 승인이 필요합니다.
+
+| 호출 | 맡기는 일 |
+|---|---|
+| [$jing-stack](skills/jing-stack/SKILL.md) | 요청한 범위 안에서 단계 선택과 결과 전달 |
+| [$jing-plan](skills/jing-plan/SKILL.md) | 현재와 기대 동작, 제외 범위, 완료 조건 정리 |
+| [$jing-search](skills/jing-search/SKILL.md) | 호출부와 테스트에서 선례를 찾아 가져올 것과 뺄 것 결정 |
+| [$jing-build](skills/jing-build/SKILL.md) | 직접 구현하거나 허용한 구현자 한 명에게 전달 |
+| [$jing-simplify](skills/jing-simplify/SKILL.md) | 중복 상태와 추상화 검토. 요청 시에만 수정 |
+| [$jing-verify](skills/jing-verify/SKILL.md) | 실제 동작과 테스트 결과, 로컬 검사와 원격 CI 구분 |
+| [$jing-evidence](skills/jing-evidence/SKILL.md) | 화면 캡처, 녹화, HTML 리포트 생성과 재생 검증 |
+| [$jing-review](skills/jing-review/SKILL.md) | 로컬 검토 또는 승인한 후보의 독립 리뷰와 통과 기록 확인 |
+| [$jing-ship](skills/jing-ship/SKILL.md) | 커밋 계획과 PR 초안 작성, 별도 승인 후 게시 |
+| [$jing-learn](skills/jing-learn/SKILL.md) | 작은 예제로 구현 원리와 대안 비교 |
+| [$jing-retro](skills/jing-retro/SKILL.md) | 결정이 바뀐 근거와 다시 쓸 교훈 정리 |
+| [$jing-setup](skills/jing-setup/SKILL.md) | 특정 도구의 설치·인증·실행 문제 점검 |
+| [$jing-ot](skills/jing-ot/SKILL.md) | 첫 환경 진단과 모드 선택, 요청 시 기본값 저장 |
+
+각 스킬은 따로 호출합니다. 설치할 때는 13개를 같은 버전으로 함께 둡니다. `jing-stack`의 검증 도구와 참고 자료, `jing-ot`의 진단 스크립트를 공유하기 때문입니다. 스킬 지침은 Codex가 읽고 수행하며, 단계를 잇기 위해 모델이나 서버를 추가로 띄우지 않습니다.
 
 ## 설치
 
@@ -12,7 +40,7 @@ Codex에서 이 저장소의 GitHub 링크와 아래 문장을 함께 전달하�
 
 ```text
 이 저장소의 AGENTS.md와 skills/jing-ot/SKILL.md를 먼저 읽어 줘.
-$skill-installer로 skills/jing-ot와 skills/jing-stack을 함께 설치하고
+$skill-installer로 install.py의 SKILLS에 적힌 13개 스킬을 같은 버전으로 설치하고
 $jing-ot의 로컬 점검부터 진행해 줘. 설정을 저장하기 전에 보여 줘.
 ```
 
@@ -25,17 +53,7 @@ python3 -I -B install.py
 py -3 -I -B install.py
 ```
 
-`$CODEX_HOME/skills`(기본 `~/.codex/skills`) 아래에 두 스킬만 복사합니다. 처음 열 때 목록에 없으면 Codex를 다시 열고 `$jing-ot`를 입력하세요. 기본값 저장은 선택이며 `$CODEX_HOME/jing-stack/preferences.json`에 모드와 선택 도구 이름만 남깁니다. 업데이트할 때는 기존 두 폴더를 스킬 경로 밖에 백업한 뒤 새 버전을 설치하고 `$jing-ot`로 확인하세요. 화면 검증 패키지는 새 폴더에 다시 설치합니다. 제거할 때는 두 스킬 폴더를 지우고, 필요 없어진 설정과 직접 설치한 전용 도구만 별도로 삭제하세요. 다른 Codex 설정은 그대로 둡니다.
-
-## 처음 써 보기
-
-```text
-$jing-ot 내 환경에서 가능한 모델과 검증 도구를 확인해 줘.
-$jing-stack 목록 순서 변경을 구현할 선례만 찾아줘. 파일은 수정하지 마.
-$jing-stack 앞서 고른 방식으로 구현하고 모바일과 데스크톱에서 검수해 줘.
-$jing-stack 지금 변경에서 불필요한 추상화가 있는지만 봐 줘.
-$jing-stack 선택한 구조가 왜 필요한지 작은 예시로 설명해 줘.
-```
+`$CODEX_HOME/skills`(기본 `~/.codex/skills`) 아래에 위 스킬 폴더만 복사합니다. 처음 열 때 목록에 없으면 Codex를 다시 열고 `$jing-ot`를 입력하세요. 기본값 저장은 선택이며 `$CODEX_HOME/jing-stack/preferences.json`에 모드와 선택 도구 이름만 남깁니다. 업데이트할 때는 이 묶음과 이름이 겹치는 기존 폴더(초기 버전은 `jing-ot`와 `jing-stack`)를 스킬 경로 밖에 백업한 뒤 새 버전을 설치하고 `$jing-ot`로 확인하세요. 화면 검증 패키지는 새 폴더에 다시 설치합니다. 제거할 때는 위 목록에 있는 이 묶음의 폴더만 지우고, 필요 없어진 설정과 직접 설치한 전용 도구만 별도로 삭제하세요. 다른 Codex 설정은 그대로 둡니다.
 
 **선례 조사 예시** · 가상의 정렬 기능
 
@@ -73,4 +91,4 @@ npm test
 
 ## 출처와 범위
 
-개인용 Devflow에서 선례 조사, 검수 리포트, 리뷰 승인 절차를 Codex용으로 분리했습니다. [Cursor pstack](skills/jing-stack/upstream/pstack/pstack/LICENSE)과 [ECC](skills/jing-stack/upstream/ecc/LICENSE)의 원본 가이드는 MIT 고지와 함께 참고 자료로 보관합니다. 직접 실행되는 스킬은 두 개입니다. [가이드별 활용 범위](skills/jing-stack/references/guides.md)와 [고정 버전·출처](skills/jing-stack/upstreams.json)를 확인하세요. 외부 모델·OCR 실행 파일·브라우저·로그인 정보는 배포본에 포함하지 않습니다. 외부 저작물의 라이선스는 해당 자료에만 적용됩니다.
+개인용 Devflow에서 선례 조사, 검수 리포트, 리뷰 승인 절차를 Codex용으로 분리했습니다. [Cursor pstack](skills/jing-stack/upstream/pstack/pstack/LICENSE)과 [ECC](skills/jing-stack/upstream/ecc/LICENSE)의 원본 가이드는 MIT 고지와 함께 참고 자료로 보관합니다. 원본 가이드 자체는 실행 스킬로 등록하지 않습니다. [가이드별 활용 범위](skills/jing-stack/references/guides.md)와 [고정 버전·출처](skills/jing-stack/upstreams.json)를 확인하세요. 외부 모델·OCR 실행 파일·브라우저·로그인 정보는 배포본에 포함하지 않습니다. 외부 저작물의 라이선스는 해당 자료에만 적용됩니다.

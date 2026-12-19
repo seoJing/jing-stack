@@ -92,13 +92,16 @@ class Orientation(unittest.TestCase):
             ot.preference_path().write_text('{"mode":"evil","extras":[]}')
             self.assertEqual(ot.preferences(), 'invalid')
 
-    def test_claude_requires_mode_and_approval_and_uses_no_tools(self):
+    # The network guard is exercised above. These provider tests use mocked subprocesses.
+    @patch.object(ot, 'require_network', return_value=None)
+    def test_claude_requires_mode_and_approval_and_uses_no_tools(self, network_guard):
         with patch.object(ot.subprocess, 'run') as invoke:
             with self.assertRaises(ValueError):
                 ot.consult('codex-only', True, 'fake data')
             with self.assertRaises(ValueError):
                 ot.consult('multi', False, 'fake data')
             invoke.assert_not_called()
+            network_guard.assert_not_called()
         def permitted(cmd, **kw):
             self.assertIn('--strict-mcp-config', cmd)
             self.assertIn('--restricted', cmd)
@@ -111,19 +114,24 @@ class Orientation(unittest.TestCase):
             return ot.subprocess.CompletedProcess(cmd, 0, '{"type":"result","subtype":"success","terminal_reason":"completed","stop_reason":"end_turn","is_error":false,"result":"OK"}')
         with patch('shutil.which', return_value='/fake/claude'), patch.object(ot, 'run', return_value=(0,'{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"pro"}')), patch('subprocess.run', side_effect=permitted), patch.dict(os.environ, {'ANTHROPIC_API_KEY':'no', 'SLACK_TOKEN':'no'}):
             self.assertEqual(ot.consult('multi', True, 'fake data'), 'OK')
+            network_guard.assert_called_once_with()
 
-    def test_no_fallback_on_partial_result(self):
+    @patch.object(ot, 'require_network', return_value=None)
+    def test_no_fallback_on_partial_result(self, network_guard):
         partial = ot.subprocess.CompletedProcess([], 0, '{"type":"result","subtype":"success","is_error":true,"result":"OK"}')
         with patch('shutil.which', return_value='/fake/claude'), patch.object(ot, 'run', return_value=(0,'{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"pro"}')), patch('subprocess.run', return_value=partial) as invoke:
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(RuntimeError, 'finish cleanly'):
                 ot.consult('multi', True, 'fixture')
             self.assertEqual(invoke.call_count, 1)
+            network_guard.assert_called_once_with()
 
-    def test_api_login_cannot_trigger_claude(self):
+    @patch.object(ot, 'require_network', return_value=None)
+    def test_api_login_cannot_trigger_claude(self, network_guard):
         with patch('shutil.which', return_value='/fake/claude'), patch.object(ot, 'run', return_value=(0,'{"loggedIn":true,"authMethod":"apiKey"}')), patch('subprocess.run') as invoke:
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(RuntimeError, 'subscription'):
                 ot.consult('multi', True, 'fixture')
             invoke.assert_not_called()
+            network_guard.assert_called_once_with()
 
     def test_subscription_only_probes(self):
         self.assertFalse(ot.chatgpt(0, 'Logged in using an API key'))
@@ -138,7 +146,8 @@ class Orientation(unittest.TestCase):
         with patch.object(ot, 'run', return_value=(1,'Error loading configuration: config.toml:3:16: unknown variant `priority`')):
             self.assertEqual(ot.inspect(Path.cwd())['codex']['login'], 'config-error')
 
-    def test_worker_accepts_only_a_clean_linked_checkout(self):
+    @patch.object(ot, 'require_network', return_value=None)
+    def test_worker_accepts_only_a_clean_linked_checkout(self, _network_guard):
         run = ot.subprocess.run
         with TemporaryDirectory(prefix='git check ') as d:
             root = Path(d)
@@ -168,7 +177,8 @@ class Orientation(unittest.TestCase):
                 self.assertEqual(ot.consult('multi', True, 'test', task), 'OK')
                 self.assertEqual(calls, [task.resolve()])
 
-    def test_never_use_coding_tools_on_non_linked_tree(self):
+    @patch.object(ot, 'require_network', return_value=None)
+    def test_never_use_coding_tools_on_non_linked_tree(self, _network_guard):
         with TemporaryDirectory() as tmp, patch('shutil.which', return_value='/fake/claude'), patch.object(ot, 'run', return_value=(0,'{"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty","subscriptionType":"pro"}')), patch('subprocess.run') as proc:
             with self.assertRaises(ValueError):
                 ot.consult('multi', True, 'change', tmp)

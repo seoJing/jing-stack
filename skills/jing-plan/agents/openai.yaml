@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-plan"
+  short_description: "사용자 문제를 재현 조건과 검증 가능한 작업 계획으로 구체화"
+  default_prompt: "$jing-plan 현재 동작과 기대 동작을 구분하고 이번에 건드리지 않을 부분까지 계획해 줘."

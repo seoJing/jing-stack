@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-build"
+  short_description: "선례와 완료 조건을 받아 한 명의 작성자가 구현하고 테스트"
+  default_prompt: "$jing-build 합의한 범위만 구현하고 변경 전 실패와 변경 후 결과를 보여 줘. 커밋은 하지 마."

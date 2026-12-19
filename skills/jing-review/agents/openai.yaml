@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-review"
+  short_description: "변경의 위험을 독립 검토하고 승인된 후보의 리뷰 결과를 검증"
+  default_prompt: "$jing-review 현재 변경을 읽기 전용으로 검토해 줘. 외부로 보내기 전에는 멈춰 줘."

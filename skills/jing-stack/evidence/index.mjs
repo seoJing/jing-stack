@@ -36,9 +36,16 @@ function renderReport(title, status, summary, chrome) {
 `;
 }
 
-export async function captureEvidence({ outputDir, url, title = 'jing-stack evidence', chromePath, headless = true }, run) {
+export async function captureEvidence({
+  outputDir, url, title = 'jing-stack evidence', chromePath, headless = true,
+  viewport = { width: 800, height: 450 },
+}, run) {
   if (!outputDir || !url || typeof run !== 'function') {
     throw new TypeError('captureEvidence requires outputDir, url, and a test callback');
+  }
+  const { width, height } = viewport ?? {};
+  if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1) {
+    throw new TypeError('viewport width and height must be positive integers');
   }
   const target = new URL(url);
   if (!['http:', 'https:', 'file:'].includes(target.protocol)) {
@@ -48,7 +55,7 @@ export async function captureEvidence({ outputDir, url, title = 'jing-stack evid
   try {
     const chrome = browser.version();
     if (Number(chrome.split('.')[0]) < 153) throw new Error(`Chrome 153+ required; found ${chrome}`);
-    const page = await browser.newPage({ viewport: { width: 800, height: 450 }, deviceScaleFactor: 1 });
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     page.setDefaultTimeout(10_000);
     const response = await page.goto(target.href);
     if (response && !response.ok()) throw new Error(`Page navigation returned HTTP ${response.status()}`);
@@ -64,7 +71,9 @@ export async function captureEvidence({ outputDir, url, title = 'jing-stack evid
     let summary;
 
     await page.screenshot({ path: before });
-    const recording = await startRecording(page, { audio: false, frameRate: 30 });
+    const recording = await startRecording(page, {
+      audio: false, frameRate: 30, maxWidth: width, maxHeight: height,
+    });
     try {
       try {
         summary = (await run(page)) ?? 'Test completed successfully.';

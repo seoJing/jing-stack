@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-verify"
+  short_description: "완료 조건마다 실제 동작과 테스트 결과, CI의 미확인 범위를 구분"
+  default_prompt: "$jing-verify 현재 변경을 실제로 검증하고 통과한 항목과 확인하지 못한 항목을 구분해 줘."

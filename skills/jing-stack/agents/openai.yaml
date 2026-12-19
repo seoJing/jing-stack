@@ -1,4 +1,4 @@
 interface:
   display_name: "jing-stack"
   short_description: "선례를 확인하고 필요한 만큼만 구현한 뒤 검증하는 개발 흐름"
-  default_prompt: "$jing-stack 기존 구현과 테스트부터 확인하고 필요한 변경만 계획해 줘."
+  default_prompt: "$jing-stack 합의한 요구를 선례 조사부터 구현과 검수까지 진행해 줘. 게시 전에는 멈춰 줘."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-learn"
+  short_description: "실제 코드의 동작과 설계 선택을 작은 재현 예제와 대안으로 설명"
+  default_prompt: "$jing-learn 이 구현이 왜 필요한지 가장 작은 예제와 다른 선택의 차이로 설명해 줘."

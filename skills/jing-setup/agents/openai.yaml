@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-setup"
+  short_description: "도구별 설치·인증·실행 상태를 구분하고 필요한 설정만 안내"
+  default_prompt: "$jing-setup 지금 작업에 필요한 도구만 점검하고 막힌 기능의 다음 조치를 알려 줘."

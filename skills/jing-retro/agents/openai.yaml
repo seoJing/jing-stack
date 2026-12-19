@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-retro"
+  short_description: "초기 의도와 실제 전환점을 근거로 다음 작업의 개선 후보 추출"
+  default_prompt: "$jing-retro 이번 작업에서 판단이 달라진 순간과 다시 적용할 교훈을 대화에만 정리해 줘."

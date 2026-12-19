@@ -6,7 +6,11 @@ import shutil
 
 
 SOURCE = Path(__file__).resolve().parent / 'skills'
-SKILLS = ('jing-ot', 'jing-stack')
+SKILLS = (
+    'jing-ot', 'jing-setup', 'jing-stack', 'jing-plan', 'jing-search', 'jing-build',
+    'jing-simplify', 'jing-verify', 'jing-evidence', 'jing-review', 'jing-ship',
+    'jing-learn', 'jing-retro',
+)
 
 
 def install():
@@ -15,8 +19,9 @@ def install():
     if not home.is_absolute() or target.is_symlink():
         raise SystemExit('Check the local Codex skills folder before installing.')
     for name in SKILLS:
-        if not (SOURCE/name/'SKILL.md').is_file():
-            raise SystemExit('Missing skill: '+name)
+        for entry in ('SKILL.md', 'agents/openai.yaml'):
+            if not (SOURCE/name/entry).is_file():
+                raise SystemExit(f'Missing skill file: {name}/{entry}')
         if os.path.lexists(target/name):
             raise SystemExit('Already present: '+name+'; no files replaced.')
     target.mkdir(parents=True, exist_ok=True)
@@ -29,7 +34,7 @@ def install():
                 raise SystemExit('Only regular files are supported.')
         for name in SKILLS:
             (Path(scratch)/name).rename(target/name)
-    print('Installed jing-ot + jing-stack. In Codex, start with $jing-ot.')
+    print(f'Installed {len(SKILLS)} skills. In Codex, start with $jing-ot.')
 
 
 if __name__ == '__main__':

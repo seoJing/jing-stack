@@ -195,18 +195,32 @@ class GateTest(unittest.TestCase):
                           'assert not pathlib.Path(".git").exists()\n'
                           'p=json.loads(pathlib.Path("review-input.json").read_text())\n'
                           'if private := os.getenv("FIXTURE_LOCAL_IMAGE"): assert private not in json.dumps(p)\n'
-                          'assert "return a + b" in p["patch"]\n'
+                          'assert isinstance(p["patch"], list) and all(len(chunk)<=1000 for chunk in p["patch"])\n'
+                          'patch="".join(p["patch"])\n'
+                          'for group in p["rules"]: assert isinstance(group["rule"],list) and all(len(chunk)<=1000 for chunk in group["rule"])\n'
+                          'assert "".join(p["rules"][0]["rule"]) == os.getenv("FIXTURE_RULE","Review correctness.")\n'
+                          'if expected := os.getenv("FIXTURE_EXPECTED_PATCH"): assert patch == expected\n'
+                          'assert "return a + b" in patch\n'
                           'findings=[dict(path="arithmetic.py",line=2,severity="high",category="bug",detail="Check the addition result.")] if os.getenv("FIXTURE_BLOCKING") else []\n'
                           'if os.getenv("FIXTURE_ADVICE"): findings.append(dict(path="arithmetic.py",line=2,severity="low",category="test",detail="Cover negative inputs."))\n'
                           'reviewed=p["files"]\n'
                           'if old := os.getenv("FIXTURE_DELETED"):\n'
-                          ' assert f"diff --git a/{old} b/{old}" in p["patch"] and "deleted file mode 100644" in p["patch"] and "-def add(a, b):" in p["patch"]\n'
+                          ' assert f"diff --git a/{old} b/{old}" in patch and "deleted file mode 100644" in patch and "-def add(a, b):" in patch\n'
                           ' assert old in {f["path"] for f in reviewed}\n'
                           ' if new := os.getenv("FIXTURE_ADDED"):\n'
-                          '  assert f"diff --git a/{new} b/{new}" in p["patch"] and "+def add(a, b):" in p["patch"]\n'
+                          '  assert f"diff --git a/{new} b/{new}" in patch and "+def add(a, b):" in patch\n'
                           '  assert new in {f["path"] for f in reviewed}\n'
                           ' if os.getenv("FIXTURE_OMIT_DELETION"): reviewed=[f for f in reviewed if f["path"] != old]\n'
-                          'out=dict(status="complete",fingerprint=p["fingerprint"],reviewed=[] if os.getenv("FIXTURE_PARTIAL") else reviewed,findings=findings)\n'
+                          'out=dict(status="complete",incomplete_reason="none",fingerprint=p["fingerprint"],reviewed=[] if os.getenv("FIXTURE_PARTIAL") else reviewed,findings=findings)\n'
+                          'mode=os.getenv("FIXTURE_REVIEW_RESPONSE")\n'
+                          'if mode == "incomplete": out.update(status="incomplete",incomplete_reason="input_truncated")\n'
+                          'if mode == "inconsistent-reason": out["incomplete_reason"]="review_not_completed"\n'
+                          'if mode == "invalid-reason": out.update(status="incomplete",incomplete_reason="must-not-echo-fixture")\n'
+                          'if mode == "candidate": out["fingerprint"]="must-not-echo-fixture"\n'
+                          'if mode == "file": out["reviewed"][0]=dict(path=reviewed[0]["path"],fingerprint="must-not-echo-fixture")\n'
+                          'if mode == "duplicate": out["reviewed"]=reviewed+[reviewed[0]]\n'
+                          'if mode == "unexpected": out["reviewed"]=reviewed+[dict(path="must-not-echo-fixture",fingerprint="bad")]\n'
+                          'if mode == "malformed": out["reviewed"]=[dict(path="must-not-echo-fixture")]\n'
                           'print(json.dumps(dict(type="result",subtype="success",is_error=False,terminal_reason="completed",stop_reason="tool_use",structured_output=out)))\n')
         claude.chmod(0o700)
 
@@ -232,6 +246,43 @@ class GateTest(unittest.TestCase):
         partial = self.command(*review, env=dict(self.env, FIXTURE_PARTIAL='1'))
         self.assertNotEqual(partial.returncode, 0)
         self.assertIn(b'coverage', partial.stderr)
+        self.assertNotEqual(self.command('verify').returncode, 0)
+
+    def test_review_payload_preserves_long_lines_and_literal_truncation_markers(self):
+        self.file.write_text('def add(a, b):\n    return a + b\n# ' + 'x' * 2400 + ' [truncated] end marker\n')
+        self.git('add', self.file.name)
+        patch = self.git('diff', '--cached', '--no-color', '--no-ext-diff', '--no-textconv', '--no-renames',
+                         '--src-prefix=a/', '--dst-prefix=b/', '-U3', '--end-of-options', 'HEAD', '--').decode()
+        env = dict(self.env, FIXTURE_EXPECTED_PATCH=patch, FIXTURE_RULE='Review ' * 400 + '[truncated] literal rule.\n')
+        approved = self.command('preflight', env=env).stdout.split()[1].decode()
+        result = self.command('review', '--approved-fingerprint', approved, env=env)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.command('verify', env=env).returncode, 0)
+
+    def test_review_coverage_diagnostics_are_specific_and_fail_closed(self):
+        approved = self.command('preflight').stdout.split()[1].decode()
+        review = ('review', '--approved-fingerprint', approved)
+        checks = {
+            'incomplete': b'incomplete reason: input_truncated',
+            'inconsistent-reason': b'complete review has an inconsistent incomplete reason',
+            'invalid-reason': b'missing or invalid incomplete reason',
+            'candidate': b'candidate fingerprint mismatch',
+            'file': b'file fingerprint mismatch: ["arithmetic.py"]',
+            'duplicate': b'duplicate reviewed paths: ["arithmetic.py"]',
+            'unexpected': b'unexpected reviewed path entries: 1',
+            'malformed': b'malformed per-file coverage',
+        }
+        for mode, diagnostic in checks.items():
+            with self.subTest(mode=mode):
+                self.assertEqual(self.command(*review).returncode, 0)
+                failure = self.command(*review, env=dict(self.env, FIXTURE_REVIEW_RESPONSE=mode))
+                self.assertNotEqual(failure.returncode, 0, failure.stdout)
+                self.assertIn(diagnostic, failure.stderr)
+                self.assertNotIn(b'must-not-echo-fixture', failure.stderr)
+                self.assertNotEqual(self.command('verify').returncode, 0)
+        missing = self.command(*review, env=dict(self.env, FIXTURE_PARTIAL='1'))
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn(b'missing reviewed paths: ["arithmetic.py"]', missing.stderr)
         self.assertNotEqual(self.command('verify').returncode, 0)
 
     def test_image_requires_exact_opt_in_and_never_leaves_local_review(self):

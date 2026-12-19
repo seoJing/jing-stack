@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed publication gate for OCR v1.13.12 (f921d6a0)."""
 import argparse
+from collections import Counter
 from dataclasses import dataclass
 import hashlib
 import json
@@ -28,6 +29,7 @@ REGULAR_MODES = {b'100644', b'100755'}
 CATEGORIES = {'bug', 'security', 'performance', 'maintainability', 'test', 'style',
               'documentation', 'other'}
 SEVERITIES = {'critical', 'high', 'medium', 'low'}
+INCOMPLETE_REASONS = {'input_truncated', 'input_unreadable', 'review_not_completed', 'other'}
 
 
 class Blocked(Exception):
@@ -70,6 +72,15 @@ def strict_json(data):
                       parse_constant=invalid_constant)
 
 
+def review_chunks(text):
+    # Preserve every character while keeping the JSON file readable in bounded ranges.
+    chunks = []
+    for line in text.splitlines(keepends=True):
+        for offset in range(0, len(line), 1000):
+            chunks.append(line[offset:offset + 1000])
+    return chunks
+
+
 @dataclass(frozen=True)
 class Candidate:
     branch: bytes
@@ -83,9 +94,10 @@ class Candidate:
     instructions: bytes
 
     def payload(self, fingerprint):
-        return json.dumps({'fingerprint': fingerprint, 'files': self.coverage, 'rules': self.rules,
-                           'patch': self.review_patch.decode('utf-8')}, sort_keys=True,
-                          ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        rules = [{**group, 'rule': review_chunks(group['rule'])} for group in self.rules]
+        return json.dumps({'fingerprint': fingerprint, 'files': self.coverage, 'rules': rules,
+                           'patch': review_chunks(self.review_patch.decode('utf-8'))}, sort_keys=True,
+                          ensure_ascii=False, indent=2).encode('utf-8')
 
     @property
     def fingerprint(self):
@@ -288,6 +300,52 @@ def resolve_rules(wt, paths):
         raise Blocked('Unreadable or unknown local OCR rules.') from exc
 
 
+def validate_review_coverage(output, candidate):
+    need(isinstance(output, dict), 'Malformed structured Claude Code review output.')
+    issues = []
+    status = output.get('status')
+    reason = output.get('incomplete_reason')
+    if status == 'incomplete':
+        issues.append('review status is incomplete')
+        if isinstance(reason, str) and reason in INCOMPLETE_REASONS:
+            issues.append(f'incomplete reason: {reason}')
+        else:
+            issues.append('missing or invalid incomplete reason')
+    elif status == 'complete':
+        if reason != 'none':
+            issues.append('complete review has an inconsistent incomplete reason')
+    else:
+        issues.append('missing or invalid review status')
+    if output.get('fingerprint') != candidate.fingerprint:
+        issues.append('candidate fingerprint mismatch')
+    reviewed = output.get('reviewed')
+    valid_entries = isinstance(reviewed, list) and all(
+        isinstance(item, dict) and set(item) == {'path', 'fingerprint'}
+        and isinstance(item['path'], str) and isinstance(item['fingerprint'], str)
+        for item in reviewed)
+    if not valid_entries:
+        issues.append('malformed per-file coverage')
+    elif sorted(reviewed, key=lambda x: x['path']) != sorted(candidate.coverage, key=lambda x: x['path']):
+        expected = {item['path']: item['fingerprint'] for item in candidate.coverage}
+        counts = Counter(item['path'] for item in reviewed)
+        missing = expected.keys() - counts.keys()
+        duplicates = {path for path in expected if counts[path] > 1}
+        mismatched = {item['path'] for item in reviewed if item['path'] in expected
+                      and item['fingerprint'] != expected[item['path']]}
+        unexpected = sum(count for path, count in counts.items() if path not in expected)
+        issues.append(f'coverage count {len(reviewed)}/{len(candidate.coverage)}')
+        # Only echo paths from the approved local candidate, never model-supplied values.
+        for label, paths in (('missing reviewed paths', missing),
+                             ('duplicate reviewed paths', duplicates),
+                             ('file fingerprint mismatch', mismatched)):
+            if paths:
+                issues.append(f'{label}: {json.dumps(sorted(paths))}')
+        if unexpected:
+            issues.append(f'unexpected reviewed path entries: {unexpected}')
+    need(not issues, 'Claude Code reported incomplete staged-file coverage or a different candidate: '
+         + '; '.join(issues) + '.')
+
+
 def claude_review(wt, candidate):
     payload = candidate.checked_payload()
     coverage = candidate.coverage
@@ -318,7 +376,8 @@ def claude_review(wt, candidate):
                 return {'type': 'object', 'properties': properties,
                         'required': list(properties), 'additionalProperties': False}
             schema = object_of({
-                'status': {'enum': ['complete', 'incomplete']}, 'fingerprint': text,
+                'status': {'enum': ['complete', 'incomplete']},
+                'incomplete_reason': {'enum': sorted(INCOMPLETE_REASONS | {'none'})}, 'fingerprint': text,
                 'reviewed': {'type': 'array', 'items': object_of({'path': text, 'fingerprint': text})},
                 'findings': {'type': 'array', 'items': object_of({
                     'path': text, 'line': {'type': 'integer'}, 'severity': {'enum': sorted(SEVERITIES)},
@@ -336,9 +395,7 @@ def claude_review(wt, candidate):
              and result['stop_reason'] in ('end_turn', 'tool_use')
              and result.get('permission_denials', []) == [], 'Claude Code did not complete the review cleanly.')
         output = result['structured_output']
-        need(output['status'] == 'complete' and output['fingerprint'] == candidate.fingerprint
-             and sorted(output['reviewed'], key=lambda x: x['path']) == sorted(coverage, key=lambda x: x['path']),
-             'Claude Code reported incomplete staged-file coverage or a different candidate.')
+        validate_review_coverage(output, candidate)
         need(isinstance(output['findings'], list), 'Unknown Claude Code findings shape.')
         blocking, advisory = [], []
         for item in output['findings']:

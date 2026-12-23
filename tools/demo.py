@@ -1,6 +1,8 @@
 """Offline workshop. Only a disposable Git worktree and local test doubles are used."""
 
 import argparse
+from base64 import b64encode
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -42,6 +44,31 @@ def save(path, data):
     with path.open('x', encoding='utf-8') as stream:
         json.dump(data, stream, indent=2, ensure_ascii=False)
         stream.write('\n')
+
+
+def card_report(feature):
+    """Render the measured example only for the exact page that was captured."""
+    report = json.loads((DATA / 'card-qa.json').read_bytes())
+    if sha256(feature.read_bytes()).hexdigest() != report['candidate']:
+        sys.exit('Card demo changed. Recheck the page and refresh its QA evidence.')
+    images = {f'card-{width}-{state}.png' for width in (1440, 390) for state in ('before', 'after')}
+    for item in report['evidence']:
+        item.update(base=report['base'], candidate=report['candidate'])
+        for media in item.get('media', []):
+            name = media.pop('file')
+            if name not in images:
+                sys.exit('Unexpected workshop image.')
+            images.remove(name)
+            path = ROOT / 'docs/assets' / name
+            if path.is_symlink() or not path.is_file():
+                sys.exit('Missing or linked workshop image: ' + name)
+            data = path.read_bytes()
+            if sha256(data).hexdigest() != media.pop('sha256'):
+                sys.exit('Review the changed workshop image: ' + name)
+            media['src'] = 'data:image/png;base64,' + b64encode(data).decode('ascii')
+    if images:
+        sys.exit('Incomplete workshop image pairs.')
+    return report
 
 
 def run(tmp, out):
@@ -157,6 +184,17 @@ def run(tmp, out):
         logic = ['--logic', PRODUCT / 'flip.verified.json'] if feature == 'reveal' else []
         call(node, QA, 'study', PRODUCT / (feature + '.verified.json'), out / (feature + '.html'), *logic)
     shutil.copyfile(ROOT / 'tools/ui/feature.template', out / 'feature.html')
+    save(tmp / 'card-qa.json', card_report(out / 'feature.html'))
+    call(
+        node,
+        QA,
+        tmp / 'card-qa.json',
+        out / 'card-qa.html',
+        '--study',
+        PRODUCT / 'reveal.verified.json',
+        '--logic',
+        PRODUCT / 'flip.verified.json',
+    )
     first = report(1)
     scope = json.loads(gate('prepare', '--report', first, '--rounds', '3'))['scope']
     gate('review', '--approved-scope', scope, '--report', first, expected=2)

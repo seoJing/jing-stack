@@ -49,6 +49,7 @@ try {
   for (const file of [
     'index',
     'feature',
+    'card-qa',
     'origin',
     'reveal',
     'pool',
@@ -88,17 +89,37 @@ try {
           assert.ok((await readFile(join(input, href))).length);
         }
       } else if (file === 'feature') {
+        assert.equal(
+          await page.getByRole('link', { name: '검수 보고서 보기' }).getAttribute('href'),
+          'card-qa.html',
+        );
         const start = page.locator('#start'),
           skip = page.locator('#skip'),
           tally = page.locator('#tally');
-        const centered = await page.locator('.move').evaluateAll((nodes) => {
-          const centers = nodes.map((node) => {
+        const stage = page.locator('#stage');
+        const offsets = await stage.evaluate((el) => {
+          const outer = el.getBoundingClientRect();
+          return [...el.querySelectorAll('.move')].map((node) => {
             const b = node.getBoundingClientRect();
-            return [b.x + b.width / 2, b.y + b.height / 2];
+            return Math.hypot(
+              b.x - outer.x + (b.width - outer.width) / 2,
+              b.y - outer.y + (b.height - outer.height) / 2,
+            );
           });
-          return centers.every(([x, y]) => Math.hypot(x - centers[1][0], y - centers[1][1]) < 1);
         });
-        assert.ok(centered, 'Stack starts at one point.');
+        assert.equal(offsets.length, 3);
+        assert.ok(Math.max(...offsets) < 1, 'Cards start within 1px of the stage center.');
+        const cardPanel = page.locator('[data-slot=card]').filter({ has: stage });
+        const fits = () =>
+          page.locator('.slot, #start, #skip').evaluateAll((items) =>
+            items.every((el) => {
+              const box = el.getBoundingClientRect();
+              return box.width > 0 && box.left >= 0 && box.right <= innerWidth;
+            }),
+          );
+        assert.ok(await fits());
+        if (output && width !== 320)
+          await cardPanel.screenshot({ path: join(output, `card-${width}-before.png`) });
         for (const [id, count] of [
           ['pool', 7],
           ['origin', 4],
@@ -114,31 +135,42 @@ try {
         }
         await start.click();
         assert.equal(await tally.textContent(), '지급 5장 · 공개 3장');
-        assert.equal(await page.locator('#stage').getAttribute('data-state'), 'shown');
+        assert.equal(await stage.getAttribute('data-state'), 'shown');
+        assert.equal(await stage.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+        assert.ok(await fits());
         assert.ok(await skip.isDisabled());
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        if (output && width !== 320)
+        if (output && width !== 320) {
+          await page.mouse.move(3, 3);
+          await cardPanel.screenshot({ path: join(output, `card-${width}-after.png`) });
           await page.screenshot({ path: join(output, 'shown-' + width + '.png'), fullPage: true });
+        }
         for (const detail of await page.locator('details').all()) await detail.locator('summary').click();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        if (width === 1440) {
-          await page.emulateMedia({ reducedMotion: 'no-preference' });
-          await start.click();
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        for (const action of ['skip', 'keyboard', 'finish']) {
+          if (action === 'keyboard') {
+            await start.focus();
+            await page.keyboard.press('Enter');
+          } else await start.click();
           assert.equal(await tally.textContent(), '지급 5장 · 공개 중');
-          assert.equal(
-            await page.locator('#stage').evaluate((node) => node.getAnimations({ subtree: true }).length),
-            6,
-          );
-          await skip.click();
-          assert.equal(await tally.textContent(), '지급 5장 · 공개 3장');
-          await start.click();
-          await page.keyboard.press('Escape');
-          assert.ok(await skip.isDisabled());
-          await start.click();
+          if (action === 'skip') {
+            const animations = await stage.evaluate((el) =>
+              el.getAnimations({ subtree: true }).map((a) => [a.animationName, a.effect.getTiming().delay]),
+            );
+            assert.equal(animations.filter(([name]) => name === 'spread').length, 3);
+            assert.deepEqual(
+              animations.filter(([name]) => name === 'reveal').map(([, delay]) => delay),
+              [430, 600, 770],
+            );
+            await skip.click();
+          } else if (action === 'keyboard') await page.keyboard.press('Escape');
           await page.locator('#stage[data-state=shown]').waitFor();
           assert.equal(await tally.textContent(), '지급 5장 · 공개 3장');
-          await page.emulateMedia({ reducedMotion: 'reduce' });
+          assert.match(await page.locator('#result').innerText(), /파동 · 공전 · 개화/);
+          assert.ok(await skip.isDisabled());
         }
+        await page.emulateMedia({ reducedMotion: 'reduce' });
       } else if (['origin', 'reveal', 'pool', 'draw'].includes(file)) {
         assert.equal(await page.locator('meta[name=jing-checks]').count(), 0);
         assert.equal(await page.locator('.study-row').count(), file === 'reveal' ? 2 : 1);
@@ -162,19 +194,66 @@ try {
           assert.ok(await row.locator('dl').isVisible());
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      } else if (file.startsWith('qa-')) {
-        const n = file === 'qa-1' ? 2 : 3;
+      } else if (file === 'card-qa' || file.startsWith('qa-')) {
+        const cardReview = file === 'card-qa';
+        const n = cardReview ? 6 : file === 'qa-1' ? 2 : 3;
         assert.equal(await page.locator('[data-total=pass]').textContent(), String(n));
         const filter = page.getByRole('combobox', { name: 'QA 상태 필터' });
+        if (cardReview) {
+          assert.equal(await page.locator('meta[name=jing-plan]').count(), 0);
+          assert.equal(await page.locator('[data-total=not-run]').textContent(), '1');
+          const images = page.locator('figure img');
+          assert.equal(await images.count(), 4);
+          for (const image of await images.all()) {
+            assert.ok(
+              await image.evaluate(async (img) => {
+                await img.decode();
+                const frame = img.closest('figure').getBoundingClientRect();
+                const box = img.getBoundingClientRect();
+                const scaledHeight = (box.width * img.naturalHeight) / img.naturalWidth;
+                return (
+                  box.width > 0 &&
+                  box.left >= frame.left &&
+                  box.right <= frame.right &&
+                  box.bottom <= frame.bottom &&
+                  Math.abs(box.height - scaledHeight) < 1
+                );
+              }),
+            );
+          }
+          if (output && width === 1440) {
+            const lead = await page.locator('.lead').boundingBox();
+            await page.screenshot({
+              path: join(output, 'card-report.png'),
+              clip: {
+                x: lead.x - 36,
+                y: 0,
+                width: lead.width + 72,
+                height: Math.ceil(lead.y + lead.height) + 24,
+              },
+            });
+            await page.locator('#qa').screenshot({ path: join(output, 'card-checks.png') });
+          }
+          await page.locator('.lead figcaption button').first().focus();
+          await page.keyboard.press('Enter');
+          await page.locator('dialog[open] img').waitFor();
+          await page.keyboard.press('Escape');
+          await page.locator('dialog').waitFor({ state: 'hidden' });
+          await page.locator('.lead a[href="#qa"]').click();
+          assert.ok(page.url().endsWith('#qa'));
+          await filter.selectOption('not-run');
+          assert.equal(await page.locator('tbody tr:visible').count(), 1);
+          assert.match(await page.locator('tbody tr:visible').innerText(), /실제 기기 터치/);
+        }
         await filter.selectOption('fail');
         assert.equal(await page.locator('tbody tr:visible').count(), 0);
         assert.ok(await page.locator('.empty-result').isVisible());
         await filter.selectOption('pass');
         assert.ok(await page.locator('.empty-result').isHidden());
         assert.equal(await page.locator('tbody tr:visible').count(), n);
-        assert.equal(await page.locator('.study-row').count(), 3);
+        assert.equal(await page.locator('.study-row').count(), cardReview ? 2 : 3);
         const details = page.locator('.study-row, .scope details');
-        assert.equal(await details.count(), 4);
+        assert.equal(await details.count(), cardReview ? 2 : 4);
         for (const section of await details.all()) {
           if ((await section.getAttribute('open')) === null) {
             await section.locator('summary').focus();

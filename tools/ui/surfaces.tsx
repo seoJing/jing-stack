@@ -78,8 +78,10 @@ function Workshop() {
       <main>
         <aside className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3">
           <div>
-            <p className="text-sm font-medium">실제 서비스에서 필요한 코드 찾기</p>
-            <p className="mt-1 text-sm text-muted-foreground">카드 공개 연출과 지급 경로를 나눠 봅니다.</p>
+            <p className="text-sm font-medium">Jing Stack이 3D 카드 연출을 만드는 과정</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              서비스 탐색부터 코드 선택과 검수 보고서까지 살펴보세요.
+            </p>
           </div>
           <Button asChild variant="outline" size="sm">
             <a href="feature.html">

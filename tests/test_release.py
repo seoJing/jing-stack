@@ -120,7 +120,7 @@ class Bundles(unittest.TestCase):
             first,
             {p.removeprefix('demo/'): (ROOT / p).read_bytes() for p in FILES if p.startswith('demo/')},
         )
-        for page in ['feature', 'origin', 'reveal', 'pool', 'draw']:
+        for page in ['feature', 'card-qa', 'origin', 'reveal', 'pool', 'draw']:
             self.assertIn(page + '.html', first)
         for link in re.findall('href="([^"]+)"', first['feature.html'].decode()):
             if not link.startswith('https://'):
@@ -140,6 +140,19 @@ class Bundles(unittest.TestCase):
         self.assertEqual(a['scope']['max_rounds'], 3)
         self.assertEqual(b['cases'][-1]['observed'], 'False')
         self.assertNotIn(b'%%JING_CONTENT%%', b''.join(first.values()))
+
+    def test_card_evidence_belongs_to_the_packaged_example(self):
+        with ZipFile(self.zips[0]) as archive:
+            prefix = self.zips[0].stem + '/demo/'
+            feature = archive.read(prefix + 'feature.html')
+            report = archive.read(prefix + 'card-qa.html').decode()
+        spec = json.loads((ROOT / 'docs/examples/card-qa.json').read_bytes())
+        self.assertIn(b'href="card-qa.html"', feature)
+        self.assertEqual(sha256(feature).hexdigest(), spec['candidate'])
+        self.assertIn('name="jing-candidate" content="' + spec['candidate'] + '"', report)
+        self.assertEqual(report.count('src="data:image/png;base64,'), 4)
+        self.assertIn('data-total="not-run">1<', report)
+        self.assertNotIn('name="jing-plan"', report)
 
     def test_local_plugin_targets_the_same_skills_and_resources(self):
         z = next(p for p in self.zips if 'marketplace' in p.name)
@@ -161,19 +174,28 @@ class Bundles(unittest.TestCase):
         with ZipFile(z) as source:
             source.extractall(self.root / 'stale')
         checkout = self.root / 'stale' / z.stem
-        (checkout / 'demo/feature.html').write_text('outdated sample', encoding='utf-8')
         target = self.root / 'unpublished'
-        result = subprocess.run(
-            [sys.executable, '-I', '-B', checkout / 'tools/build_release.py', target],
-            cwd=self.root,
-            env=self.env,
-            text=True,
-            capture_output=True,
-            timeout=140,
-        )
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn('Rebuild and review the offline demo: demo/feature.html', result.stderr)
-        self.assertFalse(target.exists())
+        for name, message in [
+            ('demo/feature.html', 'Rebuild and review the offline demo: demo/feature.html'),
+            ('tools/ui/feature.template', 'Card demo changed.'),
+            ('docs/assets/card-390-after.png', 'Review the changed workshop image: card-390-after.png'),
+        ]:
+            with self.subTest(name=name):
+                file = checkout / name
+                original = file.read_bytes()
+                file.write_bytes(b'outdated sample')
+                result = subprocess.run(
+                    [sys.executable, '-I', '-B', checkout / 'tools/build_release.py', target],
+                    cwd=self.root,
+                    env=self.env,
+                    text=True,
+                    capture_output=True,
+                    timeout=140,
+                )
+                file.write_bytes(original)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertFalse(target.exists())
 
     def test_install_packaged_files_only_and_reject_changed_release(self):
         z = next(p for p in self.zips if 'marketplace' not in p.name)

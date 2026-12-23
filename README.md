@@ -1,39 +1,50 @@
 # Jing Stack
 
-**어디까지 구현해야 할지 막힐 때, 비슷한 서비스가 그 문제를 어떻게 풀었는지 코드로 확인하는 Codex 스킬 모음입니다.**
+**기능을 설명하면 비슷한 서비스를 찾고, 실제 코드를 읽어 내 프로젝트에 어디까지 구현할지 정하는 Codex 스킬 모음입니다.**
 
-서비스 이름이나 저장소 주소를 몰라도 됩니다. 원하는 동작을 설명하면 Codex가 실제 서비스를 찾고, 공개된 소스에서 호출부와 구현, 테스트를 따라갑니다. 내 프로젝트와 비교해 쓸 부분과 뺄 부분을 정하고 그 이유를 검수 보고서, PR 초안, 개발 글에 남깁니다.
+처음 만드는 기능은 라이브러리 하나로 충분한지, 서버까지 필요한지 판단하기 어렵습니다. Jing Stack은 그 판단에 쓴 호출부와 테스트, 가져온 코드와 뺀 기능, 실제로 검증한 결과를 함께 보여 줍니다. 참고할 사이트는 몰라도 됩니다.
 
-[실습 포함 ZIP 받기](https://github.com/seoJing/jing-stack/archive/refs/heads/main.zip) · [설치](#설치-및-업데이트) · [14개 스킬](#14개-스킬) · [변경 전후 비교 실습](docs/workshop.md)
+[실습 포함 ZIP 받기](https://github.com/seoJing/jing-stack/archive/refs/heads/main.zip) · [설치](#설치-및-업데이트) · [14개 스킬](#14개-스킬) · [검수 보고서 캡처](docs/assets/card-report.png)
+
+## Jing Stack은 한 줄 요청을 어떻게 구현하나요?
 
 ```text
-$jing-stack 카드 팩을 열면 가운데에서 카드가 퍼지며 뒤집히게 해 줘.
-비슷한 서비스의 코드를 찾아서 이 연출에 필요한 부분만 골라 줘. 우선 계획까지만.
+$jing-stack 카드 팩을 열면 카드가 가운데에서 퍼지며 뒤집히게 해 줘. 3D CSS로 만들고 검수해 줘.
 ```
 
-[![한 팩을 열어 다섯 장을 받고, 그중 세 장이 중앙에서 퍼지며 뒤집히는 CSS 실습](docs/assets/card-opening.gif)](docs/cases/card-opening.md)
+사용자가 정한 건 원하는 연출입니다. `$jing-stack`은 **참고할 서비스를 찾고, 필요한 코드와 제외할 기능을 가려낸 뒤, 결과를 확인할 기준까지** 정합니다. 이번 사례에서는 두 서비스의 코드를 읽고 “이미 정해진 한 묶음을 받아 펼친다”는 구현 범위를 잡았습니다.
 
-### 카드를 다시 보면 한 팩을 더 받게 될까요?
+| 맡은 스킬 | 실제로 한 일 | 구현에 미친 영향 |
+|---|---|---|
+| `$jing-search` | 팩 개봉 시뮬레이터를 검색해 [Pack Forge의 동작](skills/jing-search/examples/draw.verified.json)을 확인하고 [Draftmancer의 호출부](https://github.com/Senryoku/Draftmancer/blob/d11708ad5adbef3117c5a053e114796e08725e21/client/src/App.ts#L1416-L1426)까지 추적했습니다. | 팩을 받는 시점과 카드를 보여 주는 시점을 분리했습니다. |
+| `$jing-plan` | 화면에는 다음 묶음 버튼이 있지만 이 호출부는 한 묶음만 넘깁니다. | 한 묶음의 공개·건너뛰기·다시 보기만 계획했습니다. 다음 묶음 관리와 서버 추첨은 제외했습니다. |
+| `$jing-build` · `$jing-simplify` | [중심 좌표 계산 14줄](https://github.com/Senryoku/Draftmancer/blob/d11708ad5adbef3117c5a053e114796e08725e21/client/src/helper.ts#L215-L228)을 이식하고 [회전 로직과 테스트](skills/jing-search/examples/flip.verified.json)를 비교했습니다. | [작은 위치 함수](skills/jing-search/examples/baseline.mjs)와 CSS로 구현했습니다. 카드 라이브러리를 추가하지 않았습니다. |
+| `$jing-verify` · `$jing-evidence` | 출발 위치를 재고 공개 도중 Esc, 다시 보기, 동작 줄이기를 시험했습니다. | [검사별 기대와 관찰](docs/assets/card-checks.png)을 남기고 실제 기기에서 확인할 항목을 구분했습니다. |
 
-[Pack Forge](https://shazeus.github.io/pokemon-pack-simulator/)에서 팩을 열자 다음 장을 넘기기도 전에 획득 수가 0장에서 10장으로 바뀌었습니다. 다음 장을 눌러도 10장이었습니다. [소스](https://github.com/shazeus/pokemon-pack-simulator/blob/f68c9c974428c32229620333da119b4c1578a518/src/App.tsx#L377-L404)를 보니 팩을 만드는 함수와 다음 장을 보여 주는 함수가 따로 있었습니다.
+[![한 점에 모인 카드가 차례로 펼쳐지는 실습과 오른쪽의 코드 선택 근거](docs/assets/card-opening.gif)](docs/cases/card-opening.md)
 
-[Draftmancer](https://draftmancer.com/)에서는 [한 묶음을 넘기는 호출부](https://github.com/Senryoku/Draftmancer/blob/d11708ad5adbef3117c5a053e114796e08725e21/client/src/App.ts#L1416-L1426)까지 읽었습니다. 화면에 여러 묶음을 넘기는 기능이 있어도 이 경로에는 한 묶음만 들어옵니다. 그래서 실습에서는 **중앙 좌표를 계산하는 14줄**을 참고해 [위치 함수](skills/jing-search/examples/baseline.mjs)를 만들고, 지급은 한 번만 처리했습니다. 다시 보기를 누르면 카드 세 장만 다시 펼쳐집니다.
+[전체 사례 읽기](docs/cases/card-opening.md) · [REA를 활용해 필요한 코드만 추적하는 방법](skills/jing-search/service.md) · [범위별로 읽은 파일과 바이트 수](docs/benchmarks.md)
 
-[조사부터 구현까지 읽기](docs/cases/card-opening.md) · [기능별로 읽은 코드의 양](docs/benchmarks.md) · [REA에서 가져온 탐색 코드](skills/jing-stack/upstream/rea/feature.mjs)
+### 결과를 어떻게 검수하나요?
+
+카드가 가운데서 출발한다는 요구를 **세 장의 중심이 출발점에서 1px 이내**라는 검사로 바꿨습니다. 세 가지 화면 폭에서 측정한 최대 차이는 **0.066px**였습니다. 아래는 `$jing-evidence`로 만든 실제 검수 보고서입니다.
+
+[![Jing Stack 검수 보고서. 공개 전후 화면을 비교하고 브라우저 검사 6건 통과와 실기기 터치 1건 미실행을 구분합니다.](docs/assets/card-report.png)](docs/assets/card-report.png)
+
+[시나리오별 QA 표](docs/assets/card-checks.png) · [검수 데이터](docs/examples/card-qa.json) · [검수 보고서를 만드는 코드](skills/jing-stack/evidence/review-report.mjs)
 
 ## 설치 없이 실습하기
 
-[저장소 ZIP](https://github.com/seoJing/jing-stack/archive/refs/heads/main.zip)을 **폴더째 풀고** 아래 HTML을 브라우저로 여세요. 계정, 서버, 패키지 설치가 필요 없습니다. GitHub의 파일 화면에서는 HTML 소스가 보입니다.
+[저장소 ZIP](https://github.com/seoJing/jing-stack/archive/refs/heads/main.zip)을 폴더째 풀고 **`demo/feature.html`**을 브라우저로 여세요. GitHub의 파일 화면에서는 HTML 소스가 보입니다. 실습에는 계정이나 서버가 필요 없습니다.
 
-| 열 파일 | 해 볼 일 | GitHub에서 바로 읽기 |
+| 실습 | 열 파일 | 확인할 내용 |
 |---|---|---|
-| `demo/feature.html` | 공개 중 Esc를 누르고 다시 보세요. 지급 5장과 공개 3장이 유지됩니다. | [카드 사례](docs/cases/card-opening.md) |
-| `demo/index.html` | 다섯 단계를 따라가며 같은 변경을 두 번 검토하는 오류를 찾아보세요. | [실습 안내](docs/workshop.md) |
-| `demo/qa-1.html` → `demo/qa-2.html` | 수정 후에 어떤 검사가 추가됐는지 비교하세요. | [처음](demo/qa-1.json) · [수정 후](demo/qa-2.json) |
-| `demo/pr.html` | 미리보기와 Markdown을 오가며 게시할 내용을 대조하세요. | [화면](docs/assets/pr-preview.png) · [PR 원문](demo/body.md) |
-| `demo/blog.html` | 한 줄의 조건이 달라진 이유를 독자 입장에서 읽어 보세요. | [개발 글](demo/blog.md) |
+| 코드 선택 | `demo/feature.html` | 시작 위치·공개 연출·지급 처리 중 하나를 고르면 읽는 코드가 달라집니다. |
+| 카드 검수 | `demo/card-qa.html` | **QA 항목 보기**에서 상태를 필터링하고 스크린샷을 원본 크기로 확인할 수 있습니다. |
+| 수정과 재검토 | `demo/index.html` | [별도 실습](docs/workshop.md)에서 같은 변경을 두 번 검토하는 오류를 재현하고, [수정 전](demo/qa-1.json)과 [수정 후](demo/qa-2.json)를 비교합니다. |
+| PR과 블로그 | `demo/pr.html` · `demo/blog.html` | [GitHub 형식 미리보기](docs/assets/pr-preview.png)와 [PR 원문](demo/body.md), [개발 글](demo/blog.md)을 비교합니다. |
 
-카드 실습과 검토 실습은 서로 다른 예제입니다. 두 번째 예제는 임시 Git 저장소에서 실제 코드를 바꾸고 테스트합니다. 외부 리뷰 응답은 모의 처리하며 GitHub에 PR을 만들지 않습니다.
+카드 보고서는 실제 브라우저 검사 기록입니다. 재검토 실습은 임시 Git 저장소에서 코드를 수정하고 테스트하며, 외부 리뷰 응답만 모의 처리합니다. PR을 만들거나 글을 게시하지 않습니다.
 
 ## 설치 및 업데이트
 

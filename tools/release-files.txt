@@ -6,6 +6,7 @@ assets/jing.svg
 demo/blog.html
 demo/blog.md
 demo/body.md
+demo/card-qa.html
 demo/draw.html
 demo/feature.html
 demo/index.html
@@ -19,7 +20,13 @@ demo/qa-2.html
 demo/qa-2.json
 demo/reveal.html
 demo/study.html
+docs/assets/card-1440-after.png
+docs/assets/card-1440-before.png
+docs/assets/card-390-after.png
+docs/assets/card-390-before.png
+docs/assets/card-checks.png
 docs/assets/card-opening.gif
+docs/assets/card-report.png
 docs/assets/card-result.png
 docs/assets/pr-preview.png
 docs/benchmarks.md
@@ -27,6 +34,7 @@ docs/cases/card-opening.md
 docs/cases/noctilume.md
 docs/examples/blog.md
 docs/examples/body.md
+docs/examples/card-qa.json
 docs/examples/source-study.json
 docs/examples/source-study.verified.json
 docs/marketplace.md

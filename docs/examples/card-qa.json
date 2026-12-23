@@ -1,0 +1,177 @@
+{
+  "title": "3D 카드 공개 연출",
+  "label": "카드 실습 · 2026.12.23",
+  "summary": "한 묶음에서 카드 세 장을 순서대로 펼칩니다. 건너뛰거나 다시 봐도 처음 받은 다섯 장은 그대로입니다.",
+  "decision": "브라우저 검수 6건 통과",
+  "risk": "세 가지 화면 폭에서 확인했습니다. 실제 휴대폰의 터치 조작은 확인하지 않았습니다.",
+  "base": "1d2a02bff3f7ceb6a990f0d3dea7653c257ae434",
+  "candidate": "1c360dadc6e03608719cea1f51e6dd16aa37324c5b806c9ef50dc986529f475f",
+  "lead": "E1",
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "한 점에서 출발해 차례로 뒤집힌다."
+    },
+    {
+      "id": "R2",
+      "title": "연출을 바꿔도 지급 결과는 유지된다."
+    },
+    {
+      "id": "R3",
+      "title": "좁은 화면과 동작 줄이기를 지원한다."
+    }
+  ],
+  "flow": [
+    "공개하기",
+    "결과 확정",
+    "세 장 펼치기",
+    "건너뛰기 또는 완료",
+    "같은 결과 다시 보기"
+  ],
+  "cases": [
+    {
+      "id": "C1",
+      "requirement": "R1",
+      "title": "중앙 정렬",
+      "environment": "Chrome 159",
+      "method": "공개 전 좌표 측정",
+      "expected": "세 장의 중심이 출발점에서 1px 이내",
+      "observed": "최대 차이 0.066px",
+      "status": "pass",
+      "evidence": [
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "id": "C2",
+      "requirement": "R1",
+      "title": "뒤집는 순서",
+      "environment": "Chrome 159",
+      "method": "CSS 애니메이션 확인",
+      "expected": "왼쪽부터 170ms 간격으로 회전 시작",
+      "observed": "시작 지연 430ms, 600ms, 770ms",
+      "status": "pass",
+      "evidence": [
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "id": "C3",
+      "requirement": "R2",
+      "title": "건너뛰기와 다시 보기",
+      "environment": "Chrome 159",
+      "method": "공개 중 버튼 클릭",
+      "expected": "다시 열어도 지급 5장, 공개 3장 유지",
+      "observed": "파동·공전·개화가 같은 순서로 표시됨",
+      "status": "pass",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "id": "C4",
+      "requirement": "R2",
+      "title": "키보드로 마치기",
+      "environment": "Chrome 159",
+      "method": "Enter → Esc",
+      "expected": "공개가 끝나고 건너뛰기 비활성화",
+      "observed": "지급 5장, 공개 3장으로 완료됨",
+      "status": "pass",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "id": "C5",
+      "requirement": "R3",
+      "title": "동작 줄이기",
+      "environment": "Chrome 159",
+      "method": "시스템 설정 모의 적용",
+      "expected": "회전 없이 결과를 바로 표시",
+      "observed": "재생 중인 애니메이션 0개, 세 장 표시",
+      "status": "pass",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "id": "C6",
+      "requirement": "R3",
+      "title": "화면 안에 표시",
+      "environment": "Chrome 159",
+      "method": "세 가지 화면 폭 비교",
+      "expected": "카드와 조작 버튼이 화면 안에 들어옴",
+      "observed": "공개 전후 모두 가로 넘침 0px",
+      "status": "pass",
+      "evidence": [
+        "E4"
+      ]
+    },
+    {
+      "id": "C7",
+      "requirement": "R3",
+      "title": "실제 기기 터치",
+      "environment": "휴대폰",
+      "method": "기기 직접 조작",
+      "expected": "손가락으로 공개와 건너뛰기 가능",
+      "observed": "브라우저에서 화면 폭만 변경함",
+      "status": "not-run",
+      "optional": true,
+      "evidence": []
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "title": "공개 전후 화면",
+      "note": "같은 브라우저 탭에서 공개하기를 누르기 전과 후입니다. 카드의 출발 위치와 세 장의 최종 순서를 비교하세요.",
+      "media": [
+        {
+          "file": "card-1440-before.png",
+          "sha256": "9f2ca9a1ad21e3d9d5089bc4ba7aa67bb59b17aeff0a542b8adb3a5658e9c49c",
+          "label": "공개 전 · Chrome 1440px",
+          "alt": "카드 세 장의 뒷면이 중앙에 포개져 있습니다."
+        },
+        {
+          "file": "card-1440-after.png",
+          "sha256": "3fd135ea7fa455ebc439110bba7a7487209a8407271baef026d3169bf09292c3",
+          "label": "공개 후 · Chrome 1440px",
+          "alt": "파동, 공전, 개화 세 장의 앞면과 다시 보기 버튼이 보입니다."
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "title": "좌표 계산과 시간차",
+      "source": "Senryoku/Draftmancer@d11708ad5adbef3117c5a053e114796e08725e21#reveal",
+      "note": "1440px에서 카드 중심과 무대 중심의 거리는 0.066px, 0px, 0.066px였습니다. 390px와 320px에서는 세 장 모두 0px였습니다. 각 회전은 560ms 동안 진행됐고, 시작 시각은 CSS 지연값으로 확인했습니다."
+    },
+    {
+      "id": "E3",
+      "title": "같은 결과로 다시 보기",
+      "source": "AaronCCWong/react-card-flip@233baf7455ccdb0b537cd9d25604bd0c5ea4a8cc",
+      "note": "공개 도중 이미 지급 5장이 표시됐습니다. 자연 종료, 건너뛰기, Enter와 Esc, 동작 줄이기의 네 경로 모두 지급 5장과 공개 3장으로 끝났습니다. 같은 페이지 안의 고정 결과만 검사했습니다."
+    },
+    {
+      "id": "E4",
+      "title": "좁은 화면에서 공개하기",
+      "note": "Chrome 159.0.8154.113에서 1440 × 1000, 390 × 844, 320 × 844로 실행했습니다. 세 경우 모두 문서의 가로 넘침은 0px였고 카드 칸과 버튼이 화면 안에 있었습니다.",
+      "media": [
+        {
+          "file": "card-390-before.png",
+          "sha256": "c6844497f5eba38d16ed6ac92831e0a37ad09a63175ff15b3b5e396bef505167",
+          "label": "공개 전 · Chrome 390px",
+          "alt": "카드 세 장의 뒷면이 중앙에 포개져 있습니다."
+        },
+        {
+          "file": "card-390-after.png",
+          "sha256": "dd9deecd5ac94fdeb9da0f3aba879eebce45422835097eb1c71c366bf7fce109",
+          "label": "공개 후 · Chrome 390px",
+          "alt": "파동, 공전, 개화 세 장의 앞면과 다시 보기 버튼이 보입니다."
+        }
+      ]
+    }
+  ]
+}

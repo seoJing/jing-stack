@@ -71,7 +71,7 @@ await output(
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${hash}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>카드 공개와 지급 · Jing Stack 실습</title><style>${await styles(markup)}${animation}</style></head>
+<title>3D 카드 연출에 필요한 코드 고르기 · Jing Stack 실습</title><style>${await styles(markup)}${animation}</style></head>
 <body>${markup}<script>${js}</script></body></html>
 `,
 );

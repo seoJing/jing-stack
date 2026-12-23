@@ -197,15 +197,16 @@ export function feature(code: string, license: string) {
         <div className="pt-9 pb-7 sm:pt-12 sm:pb-8">
           <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
             <Badge variant="outline" className="rounded-md font-normal text-primary">
-              기능별 소스 분석
+              $jing-stack
             </Badge>
-            Draftmancer <span className="font-mono">{source.revision.slice(0, 8)}</span>
+            서비스 탐색 → 구현 범위 결정 → 검수
           </p>
           <h1 className="mt-4 text-[27px] leading-tight font-semibold tracking-[-0.04em] text-balance sm:text-4xl">
-            카드를 넘기기 전에 지급은 끝났을까요?
+            3D 카드 연출에 필요한 코드 고르기
           </h1>
-          <p className="mt-3 max-w-[46em] text-[15px] leading-7 text-muted-foreground">
-            카드 팩을 여는 두 서비스를 비교했습니다. 필요한 부분을 골라 실제로 읽은 소스의 범위를 확인하세요.
+          <p className="mt-3 text-[15px] leading-7 text-muted-foreground">
+            “카드가 가운데에서 퍼지며 뒤집히게 해 줘.” 이 요청에서 출발해 두 서비스를 찾고, Draftmancer의 좌표
+            계산 14줄을 골랐습니다.
           </p>
         </div>
         <div className="grid items-start gap-7 lg:grid-cols-[1.3fr_1fr] lg:gap-9">
@@ -214,27 +215,39 @@ export function feature(code: string, license: string) {
         </div>
         <aside className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted px-4 py-4 sm:px-5">
           <div className="max-w-[43em] text-sm">
-            <p className="font-medium">한 장씩 넘기는 Pack Forge는 어떻게 할까요?</p>
+            <p className="font-medium">$jing-search · Pack Forge에서 확인한 동작</p>
             <p className="mt-1 leading-6 text-muted-foreground">
-              공개 데모에서 다음 버튼이 뜨기 전에 이미 10장을 받았습니다. 다음 장을 눌러도 획득 수는
-              그대로였습니다.
+              팩을 여는 코드와 다음 장을 보여 주는 코드가 분리돼 있어, 실습도 결과를 먼저 확정합니다.
             </p>
           </div>
           <Button asChild size="sm" variant="outline">
             <a href="draw.html">
-              호출 경로 비교 <ArrowRight aria-hidden />
+              관찰과 코드 보기 <ArrowRight aria-hidden />
+            </a>
+          </Button>
+        </aside>
+        <aside className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-4 sm:px-5">
+          <div className="max-w-[43em] text-sm">
+            <p className="font-medium">$jing-verify · $jing-evidence</p>
+            <p className="mt-1 leading-6 text-muted-foreground">
+              카드의 출발 위치와 공개 순서, 건너뛰기와 다시 보기를 실제로 검사했습니다.
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline">
+            <a href="card-qa.html">
+              검수 보고서 보기 <ArrowRight aria-hidden />
             </a>
           </Button>
         </aside>
         <div className="mt-6 border-t text-sm">
           <details className="group border-b py-4">
             <summary className="flex list-none items-center justify-between gap-3 font-medium">
-              가져온 함수를 어떻게 바꿨을까요?{' '}
+              $jing-build · 원본 함수와 실습 코드 비교{' '}
               <ChevronDown className="size-4 group-open:rotate-180" aria-hidden />
             </summary>
             <p className="mt-3 max-w-[48em] leading-6 text-muted-foreground">
               <a href={link + '/client/src/helper.ts#L215-L228'} rel="noreferrer noopener" target="_blank">
-                원본 함수 ↗
+                Draftmancer {source.revision.slice(0, 8)} 원본 함수 ↗
               </a>
               에서 중심 좌표 계산을 옮겼습니다. 화면 크기 보정과 같은 결과를 다시 받았을 때의 처리는 실습에서
               추가했습니다.

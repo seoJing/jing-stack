@@ -1,4 +1,4 @@
 interface:
   display_name: "jing-search"
-  short_description: "호출부와 테스트에서 선례를 찾아 가져올 것과 뺄 것을 판단"
-  default_prompt: "$jing-search 이 요구에 맞는 기존 구현부터 찾아서 재사용할 부분과 제외할 부분을 알려 줘."
+  short_description: "기능으로 실제 서비스를 찾고 필요한 코드와 테스트만 추적"
+  default_prompt: "$jing-search 비슷한 사이트를 몰라. 실제 서비스를 찾아 이 기능의 코드만 분리하고 기존 로직과 비교해 줘."

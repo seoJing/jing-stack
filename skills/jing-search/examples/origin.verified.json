@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "question": "카드가 모여 있는 시작 위치만 가져올 수 있을까요?",
+  "local": "이미 배치된 카드들의 중심에서 공통 출발점까지의 거리를 계산합니다.",
+  "sources": [
+    {
+      "observed": "진입 훅이 부모와 자식의 중심을 비교해 각 카드의 이동 거리와 기울기를 CSS 변수로 보냅니다.",
+      "take": "중심 좌표 차이를 구하고 카드 순서에 따른 기울기를 전달하는 부분입니다.",
+      "leave": "추첨, 상태 보관, 전환 프레임워크, 뒤집기와 후속 효과는 제외합니다.",
+      "revisit": "부모가 확대되거나 좌표계가 달라지면 화면 좌표를 로컬 거리로 보정합니다.",
+      "probe": "홀수와 짝수 묶음에서 양끝 카드가 한 점에 모이는지 확인합니다.",
+      "repo": "Senryoku/Draftmancer",
+      "revision": "d11708ad5adbef3117c5a053e114796e08725e21",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "client/src/components/SealedPresentation.vue",
+          "start": 8,
+          "end": 24,
+          "sha256": "fbb12e29ed62dd10a2011d18a0df2f7dd6c9dc97ef937d28a23250a151be1c79",
+          "id": "transition"
+        },
+        {
+          "role": "implementation",
+          "path": "client/src/helper.ts",
+          "start": 215,
+          "end": 228,
+          "sha256": "0103e8998b24343dbf8ae7fb73e69cc8a2f59b1fb7ee138c7937eeedd8ed1ef5",
+          "id": "origin"
+        }
+      ],
+      "license": "LICENSE",
+      "licenseSha256": "5a9cf004ad68850d0e093b286228795249f8974a46036496073abbaca3f475cc",
+      "product": {
+        "name": "Draftmancer",
+        "url": "https://draftmancer.com/",
+        "identity": {
+          "role": "identity",
+          "path": "client/template/index.html",
+          "start": 29,
+          "end": 29,
+          "sha256": "f51877563efbcb9e25888dfae9a6c2572a638690b1e6a25c4b171b15e389867f"
+        },
+        "focus": "origin",
+        "entry": "transition",
+        "connections": [
+          [
+            "transition",
+            "origin"
+          ]
+        ],
+        "omitted": {
+          "nodes": 12,
+          "edges": 12
+        },
+        "unknown": "출발점만 조사했습니다. 원본에서 어떤 묶음을 넘기는지와 후속 CSS 실행은 이 범위에서 확인하지 않습니다.",
+        "files": 4,
+        "bytes": 13634,
+        "tests": "not-located",
+        "scope": "source-only"
+      }
+    }
+  ]
+}

@@ -177,6 +177,27 @@ def preferences():
     return {'mode': data['mode'], 'extras': extras}
 
 
+def suite():
+    root = Path(__file__).resolve().parents[2]
+    try:
+        release = (root/'jing-stack/version.txt').read_text(encoding='utf-8').strip()
+    except (OSError, UnicodeError):
+        release = 'unknown'
+    checks = {
+        'trace': ['jing-search/scripts/trace.py'],
+        'service': ['jing-search/scripts/'+name for name in
+                    ('discover.py','follow.py','feature.py','slice.mjs','trace.py')]
+                   + ['jing-search/service.md', 'jing-stack/upstream/rea/feature.mjs', 'jing-stack/upstream/rea/LICENSE'],
+        'voice': ['jing-blog/scripts/voice.py'],
+        'reports': ['jing-stack/evidence/'+name for name in
+                    ('preview.mjs','preview.css','ui.mjs','shadcn.json','review-report.mjs','review.css','study.mjs')]
+                   + ['jing-stack/upstream/marked/marked.mjs'],
+        'review': ['jing-stack/gate/ocr_gate.py', 'jing-stack/gate/review.md'],
+    }
+    return {'version': release if re.fullmatch(r'\d+\.\d+\.\d+(?:-rc\.\d+)?',release) else 'unknown',
+            'resources': {key: all((root/p).is_file() for p in paths) for key,paths in checks.items()}}
+
+
 def inspect(project):
     cc, ct = run('codex', 'login', 'status')
     ac, at = run('claude', 'auth', 'status', '--json')
@@ -197,7 +218,7 @@ def inspect(project):
         elif auth.get('loggedIn') is False:
             claude = 'signed-out'
     local_ocr = preference_path().parent / 'bin' / 'ocr'
-    return {'local_ocr': cli(str(local_ocr)), 'gate_os': 'posix' if os.name == 'posix' else 'unsupported',
+    return {'suite': suite(), 'local_ocr': cli(str(local_ocr)), 'gate_os': 'posix' if os.name == 'posix' else 'unsupported',
             'preferences': preferences(), 'codex': {'cli': cli('codex'), 'login': codex, 'chatgpt': chatgpt(cc, ct)},
             'claude': {'cli': cli('claude'), 'login': claude, 'subscription': ac == 0 and subscription(auth)},
             'tools': {x: cli(x) for x in ('git', 'node', 'gh', 'playwright', 'ocr', 'ffmpeg', 'ffprobe')},

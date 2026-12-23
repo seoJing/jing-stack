@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-uuKmH/ewDim4uNQMC/0OvAIqp9wVOLrObq8ffiAniz8='; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
+<title>직전 변경의 중복 검토 방지 · Jing Stack</title><style>@layer properties;:root,:host{--spacing: .25rem;--text-xs: .75rem;--text-xs--line-height: calc(1 / .75);--text-sm: .875rem;--text-sm--line-height: calc(1.25 / .875);--font-weight-normal: 400;--font-weight-medium: 500;--font-weight-semibold: 600;--tracking-tight: -.025em;--radius-md: .375rem;--radius-lg: .5rem;--default-transition-duration: .15s;--default-transition-timing-function: cubic-bezier(.4, 0, .2, 1)}@layer base{:root{--background: #fff;--foreground: #171717;--muted: #f5f5f5;--muted-foreground: #616161;--border: #e5e5e5;--primary: #1d4ed8;--primary-foreground: #fff;--mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Malgun Gothic,system-ui,sans-serif;color:var(--foreground);background:var(--background);font-synthesis:none;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}:root.dark{color-scheme:dark;--background: #121212;--foreground: #f5f5f5;--muted: #212121;--muted-foreground: #b2b2b2;--border: #383838;--primary: #89aaff;--primary-foreground: #111}*,:after,:before{box-sizing:border-box;border:0 solid var(--border)}body,h1,h2,h3,p,pre,dl,dd{margin:0}button,select,summary{cursor:pointer;font:inherit;color:inherit}button,select{background:none}a{color:var(--primary);text-underline-offset:3px}[data-slot=button],[data-slot=item]{text-decoration:none}[data-slot=item]{color:inherit}[data-slot=button],[data-slot=badge]{letter-spacing:-.01em}[data-slot=button]:focus-visible,:focus-visible{outline:2px solid var(--primary);outline-offset:3px}:where(svg){flex-shrink:0}code,pre{font-family:var(--mono)}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,:after,:before{transition:none!important}}}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.top-1\/2{top:50%}.right-3\.5{right:calc(var(--spacing) * 3.5)}.ml-auto{margin-left:auto}.flex{display:flex}.hidden{display:none}.inline-flex{display:inline-flex}.size-4{width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.h-8{height:calc(var(--spacing) * 8)}.h-9{height:calc(var(--spacing) * 9)}.w-fit{width:fit-content}.w-full{width:100%}.min-w-0{min-width:0px}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y: -50% ;translate:var(--tw-translate-x) var(--tw-translate-y)}.appearance-none{appearance:none}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.gap-0{gap:0px}.gap-1{gap:var(--spacing)}.gap-1\.5{gap:calc(var(--spacing) * 1.5)}.gap-2{gap:calc(var(--spacing) * 2)}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:calc(infinity * 1px)}.rounded-lg{border-radius:var(--radius-lg)}.rounded-md{border-radius:var(--radius-md)}.border{border-style:var(--tw-border-style);border-width:1px}.border-border,.border-input{border-color:var(--border)}.border-transparent{border-color:transparent}.bg-\[Canvas\]{background-color:Canvas}.bg-background,.bg-card{background-color:var(--background)}.bg-primary{background-color:var(--primary)}.bg-secondary{background-color:var(--muted)}.bg-transparent{background-color:transparent}.p-4{padding:calc(var(--spacing) * 4)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-3{padding-inline:calc(var(--spacing) * 3)}.py-0{padding-block:0px}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-2{padding-block:calc(var(--spacing) * 2)}.pr-9{padding-right:calc(var(--spacing) * 9)}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading, var(--text-sm--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading, var(--text-xs--line-height))}.text-\[15px\]{font-size:15px}.font-medium{--tw-font-weight: var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight: var(--font-weight-normal);font-weight:var(--font-weight-normal)}.font-semibold{--tw-font-weight: var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking: var(--tracking-tight);letter-spacing:var(--tracking-tight)}.whitespace-nowrap{white-space:nowrap}.text-\[CanvasText\]{color:CanvasText}.text-card-foreground,.text-foreground{color:var(--foreground)}.text-muted-foreground{color:var(--muted-foreground)}.text-primary{color:var(--primary)}.text-primary-foreground{color:var(--primary-foreground)}.text-secondary-foreground{color:var(--foreground)}.opacity-50{opacity:50%}.shadow-none{--tw-shadow: 0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-xs{--tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / .05));box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.transition-\[color\,box-shadow\]{transition-property:color,box-shadow;transition-timing-function:var(--tw-ease, var(--default-transition-timing-function));transition-duration:var(--tw-duration, var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease, var(--default-transition-timing-function));transition-duration:var(--tw-duration, var(--default-transition-duration))}.outline-none{--tw-outline-style: none;outline-style:none}.select-none{-webkit-user-select:none;user-select:none}.selection\:bg-primary ::selection{background-color:var(--primary)}.selection\:bg-primary::selection{background-color:var(--primary)}.selection\:text-primary-foreground ::selection{color:var(--primary-foreground)}.selection\:text-primary-foreground::selection{color:var(--primary-foreground)}.placeholder\:text-muted-foreground::placeholder{color:var(--muted-foreground)}@media(hover:hover){.hover\:bg-accent:hover{background-color:var(--muted)}.hover\:text-accent-foreground:hover{color:var(--foreground)}}.focus-visible\:border-ring:focus-visible{border-color:var(--primary)}.focus-visible\:ring-\[3px\]:focus-visible{--tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color: var(--primary);@supports (color: color-mix(in lab,red,red)){--tw-ring-color: color-mix(in oklab, var(--primary) 50%, transparent)}}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:50%}.has-\[select\:disabled\]\:opacity-50:has(:is(select:disabled)){opacity:50%}.has-\[\>svg\]\:px-2\.5:has(>svg){padding-inline:calc(var(--spacing) * 2.5)}.aria-invalid\:border-destructive[aria-invalid=true]{border-color:var(--foreground)}.aria-invalid\:ring-destructive\/20[aria-invalid=true]{--tw-ring-color: var(--foreground);@supports (color: color-mix(in lab,red,red)){--tw-ring-color: color-mix(in oklab, var(--foreground) 20%, transparent)}}.data-\[size\=sm\]\:h-8[data-size=sm]{height:calc(var(--spacing) * 8)}.data-\[size\=sm\]\:py-1[data-size=sm]{padding-block:var(--spacing)}@media(width>=40rem){.sm\:p-5{padding:calc(var(--spacing) * 5)}}.dark\:block:where(.dark,.dark *){display:block}.dark\:hidden:where(.dark,.dark *){display:none}.dark\:border-input:where(.dark,.dark *){border-color:var(--border)}.dark\:bg-input\/30:where(.dark,.dark *){background-color:var(--border);@supports (color: color-mix(in lab,red,red)){background-color:color-mix(in oklab,var(--border) 30%,transparent)}}@media(hover:hover){.dark\:hover\:bg-accent\/50:where(.dark,.dark *):hover{background-color:var(--muted)}@supports (color: color-mix(in lab,red,red)){.dark\:hover\:bg-accent\/50:where(.dark,.dark *):hover{background-color:color-mix(in oklab,var(--muted) 50%,transparent)}}.dark\:hover\:bg-input\/50:where(.dark,.dark *):hover{background-color:var(--border)}@supports (color: color-mix(in lab,red,red)){.dark\:hover\:bg-input\/50:where(.dark,.dark *):hover{background-color:color-mix(in oklab,var(--border) 50%,transparent)}}}.dark\:aria-invalid\:ring-destructive\/40:where(.dark,.dark *)[aria-invalid=true]{--tw-ring-color: var(--foreground);@supports (color: color-mix(in lab,red,red)){--tw-ring-color: color-mix(in oklab, var(--foreground) 40%, transparent)}}.\[\&_svg\]\:pointer-events-none svg{pointer-events:none}.\[\&_svg\]\:shrink-0 svg{flex-shrink:0}.\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-4 svg:not([class*=size-]){width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.\[\&\>svg\]\:pointer-events-none>svg{pointer-events:none}.\[\&\>svg\]\:size-3>svg{width:calc(var(--spacing) * 3);height:calc(var(--spacing) * 3)}@media(hover:hover){a.\[a\&\]\:hover\:bg-accent:hover{background-color:var(--muted)}a.\[a\&\]\:hover\:bg-primary\/90:hover{background-color:var(--primary)}@supports (color: color-mix(in lab,red,red)){a.\[a\&\]\:hover\:bg-primary\/90:hover{background-color:color-mix(in oklab,var(--primary) 90%,transparent)}}a.\[a\&\]\:hover\:bg-secondary\/90:hover{background-color:var(--muted)}@supports (color: color-mix(in lab,red,red)){a.\[a\&\]\:hover\:bg-secondary\/90:hover{background-color:color-mix(in oklab,var(--muted) 90%,transparent)}}a.\[a\&\]\:hover\:text-accent-foreground:hover{color:var(--foreground)}}@property --tw-translate-x{syntax: "*"; inherits: false; initial-value: 0;}@property --tw-translate-y{syntax: "*"; inherits: false; initial-value: 0;}@property --tw-translate-z{syntax: "*"; inherits: false; initial-value: 0;}@property --tw-border-style{syntax: "*"; inherits: false; initial-value: solid;}@property --tw-font-weight{syntax: "*"; inherits: false;}@property --tw-tracking{syntax: "*"; inherits: false;}@property --tw-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-shadow-color{syntax: "*"; inherits: false;}@property --tw-shadow-alpha{syntax: "<percentage>"; inherits: false; initial-value: 100%;}@property --tw-inset-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-inset-shadow-color{syntax: "*"; inherits: false;}@property --tw-inset-shadow-alpha{syntax: "<percentage>"; inherits: false; initial-value: 100%;}@property --tw-ring-color{syntax: "*"; inherits: false;}@property --tw-ring-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-inset-ring-color{syntax: "*"; inherits: false;}@property --tw-inset-ring-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-ring-inset{syntax: "*"; inherits: false;}@property --tw-ring-offset-width{syntax: "<length>"; inherits: false; initial-value: 0px;}@property --tw-ring-offset-color{syntax: "*"; inherits: false; initial-value: #fff;}@property --tw-ring-offset-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@layer properties{@supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x: 0;--tw-translate-y: 0;--tw-translate-z: 0;--tw-border-style: solid;--tw-font-weight: initial;--tw-tracking: initial;--tw-shadow: 0 0 #0000;--tw-shadow-color: initial;--tw-shadow-alpha: 100%;--tw-inset-shadow: 0 0 #0000;--tw-inset-shadow-color: initial;--tw-inset-shadow-alpha: 100%;--tw-ring-color: initial;--tw-ring-shadow: 0 0 #0000;--tw-inset-ring-color: initial;--tw-inset-ring-shadow: 0 0 #0000;--tw-ring-inset: initial;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-offset-shadow: 0 0 #0000}}}body {
+  line-height: 1.5;
+  font-size: 14px;
+}
+svg {
+  flex: none;
+}
+.site,
+.repo,
+.tools,
+.repo-tab,
+.merge,
+.byline,
+.bar,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.site {
+  justify-content: space-between;
+  background: var(--muted);
+  padding: 16px 24px 10px;
+}
+.repo {
+  gap: 10px;
+}
+.slash,
+.merge,
+.byline,
+.origin,
+.prose .image-note {
+  color: var(--muted-foreground);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.origin {
+  font-size: 12px;
+  margin-right: 8px;
+}
+.repo-tab {
+  padding: 10px 32px 12px;
+  background: var(--muted);
+  position: relative;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+.repo-tab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 22px;
+  width: 134px;
+  height: 2px;
+  background: var(--primary);
+}
+main {
+  max-width: 1296px;
+  padding: 26px 32px;
+  margin: auto;
+}
+h1 {
+  font-size: 32px;
+  line-height: 1.25;
+  text-wrap: balance;
+  letter-spacing: -0.022em;
+  font-weight: 450;
+  margin-bottom: 10px;
+}
+.merge {
+  gap: 6px;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.merge strong {
+  font-weight: 600;
+}
+.branches {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+code,
+pre {
+  font-family: var(--mono);
+  font-size: 0.87em;
+}
+.merge code {
+  padding: 2px 6px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 7%, var(--background));
+  border-radius: 6px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 286px;
+  gap: 24px;
+  align-items: start;
+}
+.timeline {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  color: var(--background);
+  font-size: 19px;
+  font-weight: 650;
+  background: var(--foreground);
+  box-shadow: inset 0 0 0 1px #0001;
+}
+.thread {
+  min-width: 0;
+  flex: 1;
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.thread::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  position: absolute;
+  left: -6px;
+  top: 15px;
+  border: solid var(--border);
+  border-width: 0 0 1px 1px;
+  background: var(--muted);
+}
+.byline {
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--muted);
+  border-radius: 7px 7px 0 0;
+}
+.byline strong {
+  color: var(--foreground);
+}
+.bar {
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 4px;
+}
+.bar button {
+  font-weight: 550;
+  color: var(--muted-foreground);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px 6px 0 0;
+  padding: 7px 12px;
+  margin-bottom: -1px;
+  box-shadow: none;
+}
+.bar button[aria-selected='true'] {
+  border-color: var(--border);
+  border-bottom-color: var(--background);
+  color: var(--foreground);
+}
+.bar button:hover {
+  color: var(--foreground);
+}
+.actions {
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.actions button {
+  font-size: 13px;
+}
+[role='tabpanel'] {
+  padding: 20px 18px;
+}
+#raw {
+  white-space: pre-wrap;
+  tab-size: 2;
+  line-height: 1.65;
+  font-size: 13px;
+}
+aside {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+aside h2 {
+  color: var(--foreground);
+  font-size: 15px;
+  padding: 7px 0 12px;
+}
+.item,
+aside details {
+  border-top: 1px solid var(--border);
+  padding: 14px 0;
+}
+dt,
+summary {
+  font-weight: 650;
+}
+dd {
+  margin-top: 6px;
+  color: var(--foreground);
+}
+aside code {
+  display: block;
+  max-width: 32ch;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+footer {
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  margin: 32px 0 0;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.prose {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 24px 0 16px;
+  letter-spacing: -0.025em;
+}
+.prose :is(h1, h2) {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.3em;
+}
+.prose h1 {
+  font-size: 2em;
+}
+.prose h2 {
+  font-size: 1.5em;
+}
+.prose h3 {
+  font-size: 1.23em;
+}
+.prose :is(p, blockquote, ul, ol, pre, table) {
+  margin: 0 0 16px;
+}
+.prose :is(ol, ul) {
+  padding-left: 1.8em;
+}
+.prose :is(li + li) {
+  margin-top: 0.25em;
+}
+.prose li:has(> input[type='checkbox']) {
+  list-style: none;
+}
+.prose input[type='checkbox'] {
+  margin: 0 0.45em 0 -1.45em;
+  accent-color: var(--primary);
+}
+.prose :is(ul, ol) :is(ul, ol) {
+  margin-bottom: 0;
+}
+.prose blockquote {
+  color: var(--muted-foreground);
+  padding: 0 1em;
+  border-left: 4px solid var(--border);
+}
+.prose hr {
+  height: 3px;
+  background: var(--border);
+  margin: 24px 0;
+  border: 0;
+}
+.prose code {
+  padding: 0.2em 0.4em;
+  background: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+  border-radius: 5px;
+}
+.prose pre,
+.prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: auto;
+}
+.prose pre {
+  background: var(--muted);
+  padding: 16px;
+  border-radius: 6px;
+  width: 100%;
+  tab-size: 2;
+  line-height: 1.55;
+}
+.prose pre code {
+  background: transparent;
+  font-size: inherit;
+  padding: 0;
+}
+.prose table {
+  border-collapse: collapse;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 6px 13px;
+}
+.prose tr:nth-child(even) {
+  background: var(--muted);
+}
+.prose > :first-child {
+  margin-top: 0;
+}
+.prose > :last-child {
+  margin-bottom: 0;
+}
+.post .site {
+  padding: 18px max(5vw, 20px);
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+}
+.post main {
+  display: grid;
+  grid-template-columns: minmax(0, 710px) 215px;
+  gap: 76px;
+  max-width: 1070px;
+  padding-top: 64px;
+}
+.post article {
+  min-width: 0;
+}
+.post h1 {
+  font-weight: 780;
+  letter-spacing: -0.055em;
+  font-size: clamp(32px, 4vw, 45px);
+  line-height: 1.32;
+  margin-bottom: 36px;
+}
+.post .prose {
+  font-size: 17px;
+  line-height: 1.9;
+  letter-spacing: -0.015em;
+}
+.post .prose h2 {
+  font-size: 1.55em;
+  margin-top: 2em;
+  border: 0;
+  scroll-margin-top: 24px;
+  letter-spacing: -0.045em;
+}
+.post .prose p {
+  margin-bottom: 1.3em;
+}
+.post .prose blockquote {
+  padding: 16px 22px;
+  background: var(--muted);
+  border-radius: 0 8px 8px 0;
+  border-left: 3px solid var(--primary);
+  color: var(--foreground);
+}
+.post blockquote p:last-child {
+  margin: 0;
+}
+.post nav {
+  position: sticky;
+  top: 38px;
+  align-self: start;
+  border-left: 1px solid var(--border);
+  padding-left: 18px;
+  font-size: 13px;
+}
+.post nav a {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+.post nav a:hover {
+  color: var(--primary);
+}
+.post footer {
+  text-align: center;
+}
+@media (max-width: 900px) {
+  .layout,
+  .post main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  main {
+    padding: 24px;
+  }
+  .post main {
+    padding-top: 36px;
+    max-width: 750px;
+  }
+  .post nav {
+    position: static;
+  }
+}
+@media (max-width: 600px) {
+  .site {
+    padding: 12px 14px;
+  }
+  .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .avatar,
+  .thread::before {
+    display: none;
+  }
+  .repo {
+    gap: 6px;
+  }
+  .pr .repo > :first-child {
+    display: none;
+  }
+  .pr .repo > :nth-child(2) {
+    display: none;
+  }
+  .repo-tab {
+    padding-left: 16px;
+  }
+  .repo-tab::after {
+    left: 12px;
+    width: 122px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  main {
+    padding: 20px 14px;
+  }
+  .merge {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .branches {
+    flex-basis: 100%;
+  }
+  .prose {
+    font-size: 14px;
+  }
+  .prose th,
+  .prose td {
+    padding-inline: 8px;
+  }
+  [role='tabpanel'] {
+    padding: 16px 12px;
+  }
+  .bar {
+    padding-left: 6px;
+  }
+  .byline {
+    padding: 9px 12px;
+  }
+  .post main {
+    padding: 28px 20px;
+  }
+  .post .prose {
+    font-size: 16px;
+  }
+  .prose pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .prose pre code {
+    white-space: inherit;
+  }
+  .post h1 {
+    font-size: 29px;
+    margin-bottom: 26px;
+  }
+}
+@media print {
+  .site,
+  .repo-tab,
+  .bar,
+  .actions,
+  .post nav,
+  #source {
+    display: none;
+  }
+  #preview[hidden] {
+    display: block !important;
+  }
+  main,
+  .layout,
+  .post main {
+    display: block;
+    padding: 0;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
+  .prose :is(table, blockquote, pre) {
+    break-inside: avoid;
+  }
+}
+</style></head>
+<body class="pr">
+<header class="site"><div class="repo"><span class="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 128 128" class="text-primary"><rect width="128" height="128" rx="31" fill="currentColor"></rect><path d="M33 33h62 M33 56h28 M86 56v18a27 27 0 0 1-52 10" fill="none" class="text-primary-foreground" stroke="currentColor" stroke-linecap="round" stroke-width="13"></path></svg>Jing Stack</span><span class="slash">/</span><span>example</span><span class="slash">/</span><strong>review-kit</strong></div>
+<div class="tools"><span class="origin">예제 · 로컬 미리보기</span><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" type="button" id="theme" aria-pressed="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon dark:hidden" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun hidden dark:block" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg><span>어둡게</span></button></div></header>
+<div class="repo-tab"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"><circle cx="3" cy="3" r="1.65"/><circle cx="3" cy="13" r="1.65"/><circle cx="13" cy="13" r="1.65"/><path d="M3 5v6M13 11V5a2 2 0 0 0-2-2H7m2-2L7 3l2 2"/></svg> Pull requests</div>
+<main>
+  <h1>직전 변경의 중복 검토 방지</h1>
+  <div class="merge">
+    <span data-slot="badge" data-variant="secondary" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden border border-transparent text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 bg-secondary text-secondary-foreground [a&amp;]:hover:bg-secondary/90 rounded-md px-2 py-1"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"><circle cx="3" cy="3" r="1.65"/><circle cx="3" cy="13" r="1.65"/><circle cx="13" cy="13" r="1.65"/><path d="M3 5v6M13 11V5a2 2 0 0 0-2-2H7m2-2L7 3l2 2"/></svg>Draft</span>
+    <strong>developer</strong>
+    <span class="branches"><code>main</code><span role="img" aria-label="병합 방향">←</span><code>fix/retry</code></span>
+  </div>
+  <div class="layout">
+    <div class="timeline"><span class="avatar" aria-hidden="true">D</span><div class="thread">
+      <div class="byline"><strong>developer</strong> <span>PR 본문</span><span data-slot="badge" data-variant="outline" class="inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 border-border [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground ml-auto text-muted-foreground">Author</span></div>
+      <div class="bar" role="tablist" aria-label="본문 표시 방식">
+        <button role="tab" type="button" id="t-preview" aria-selected="true" aria-controls="preview">미리보기</button>
+        <button role="tab" type="button" id="t-source" aria-selected="false" aria-controls="source" tabindex="-1">Markdown</button>
+      </div>
+      <div role="tabpanel" id="preview" aria-labelledby="t-preview" class="prose" tabindex="0"><h2>무엇이 달라지나요?</h2><p>검토 기회가 남아 있어도 직전에 보낸 변경을 그대로 다시 요청하면 중단합니다. 내용을 고친 뒤에는 다음 검토를 진행할 수 있습니다.</p>
+<h2>왜 바꿨나요?</h2><p>같은 입력을 반복해서 보내면 검토 기회만 소진됩니다. 시도 횟수와 함께 <strong>직전 요청과 내용이 다른지</strong> 확인하도록 했습니다.</p>
+<table>
+<thead>
+<tr>
+<th>확인할 상황</th>
+<th>기대한 동작</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>수정된 새 후보에 기회가 남음</td>
+<td>검토 진행</td>
+</tr>
+<tr>
+<td>직전에 보낸 변경을 그대로 요청</td>
+<td>재전송 중단</td>
+</tr>
+<tr>
+<td>허용한 회차를 모두 사용함</td>
+<td>검토 중단</td>
+</tr>
+</tbody></table>
+<h2>확인한 범위</h2><ul>
+<li><input checked="" disabled="" type="checkbox"> 변경 전후에 같은 입력을 넣어 결과 비교</li>
+<li><input checked="" disabled="" type="checkbox"> 로컬 모의 검토와 최종 변경 지문 대조</li>
+<li><input disabled="" type="checkbox"> 실제 구독으로 외부 검토 실행</li>
+</ul>
+<p>이 예제 함수는 직전 변경만 비교합니다. A → B → A까지 차단하려면 실제 검토 게이트처럼 회차별 이력을 유지해야 합니다.</p>
+<blockquote>
+<p>이 문안은 로컬 실습 예제입니다. 외부에 게시되지 않았습니다.</p>
+</blockquote>
+</div>
+      <div role="tabpanel" id="source" aria-labelledby="t-source" tabindex="0" hidden><pre id="raw"><span>## 무엇이 달라지나요?
+
+검토 기회가 남아 있어도 직전에 보낸 변경을 그대로 다시 요청하면 중단합니다. 내용을 고친 뒤에는 다음 검토를 진행할 수 있습니다.
+
+## 왜 바꿨나요?
+
+같은 입력을 반복해서 보내면 검토 기회만 소진됩니다. 시도 횟수와 함께 **직전 요청과 내용이 다른지** 확인하도록 했습니다.
+
+| 확인할 상황 | 기대한 동작 |
+| --- | --- |
+| 수정된 새 후보에 기회가 남음 | 검토 진행 |
+| 직전에 보낸 변경을 그대로 요청 | 재전송 중단 |
+| 허용한 회차를 모두 사용함 | 검토 중단 |
+
+## 확인한 범위
+
+- [x] 변경 전후에 같은 입력을 넣어 결과 비교
+- [x] 로컬 모의 검토와 최종 변경 지문 대조
+- [ ] 실제 구독으로 외부 검토 실행
+
+이 예제 함수는 직전 변경만 비교합니다. A → B → A까지 차단하려면 실제 검토 게이트처럼 회차별 이력을 유지해야 합니다.
+
+&gt; 이 문안은 로컬 실습 예제입니다. 외부에 게시되지 않았습니다.
+</span></pre></div>
+      <div class="actions"><span id="copied" role="status"></span><button data-slot="button" data-variant="outline" data-size="sm" class="inline-flex shrink-0 items-center justify-center text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 border bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50 h-8 gap-1.5 rounded-md px-3 has-[&gt;svg]:px-2.5" type="button" id="copy"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>본문 복사</button></div>
+    </div></div>
+    <aside><h2>게시 전 확인</h2>
+      <dl><div class="item"><dt>모의 OCR 2회 · 수정 후 통과</dt><dd>직전과 같은 코드도 검토할 수 있던 문제를 재현했습니다. 중복 검사와 회귀 테스트를 추가했습니다.<code>1fc26d0d94 → 7c717d81be</code></dd></div><div class="item"><dt>저장소</dt><dd>example/review-kit</dd></div><div class="item"><dt>커밋 메시지</dt><dd>fix: skip consecutive duplicate reviews</dd></div>
+      <div class="item"><dt>대상</dt><dd>초안 PR</dd></div>
+      <div class="item"><dt>기준 커밋</dt><dd><code>988a34dd667f3b456a2c033443a5187cd8a70002</code></dd></div>
+      <div class="item"><dt>검토 대상</dt><dd><code>7c717d81beb32f82aacc3a575e83b3045ca2c09dff4d015d8d88bc1e7a15668c</code></dd></div></dl>
+      <details><summary>미리보기 식별자</summary><code>c5c5c6a3ca94e0a543ffb3a4c19740727a1b00597018df4d3d29c32f8163fda0</code></details>
+    </aside>
+  </div>
+  <footer><strong>Jing Stack</strong> · 게시 전 2차 확인용입니다. 원격 이미지와 HTML은 불러오지 않으며 GitHub에서 보이는 결과와 차이가 있을 수 있습니다.</footer>
+</main><script>
+const tabs=Array.from(document.querySelectorAll('[role=tab]'));
+function activate(tab) {
+  for(const item of tabs) {
+    const on=item===tab;
+    item.setAttribute('aria-selected',String(on));
+    item.tabIndex=on ? 0 : -1;
+    document.getElementById(item.getAttribute('aria-controls')).hidden=!on;
+  }
+  tab.focus();
+}
+for(const tab of tabs) {
+  tab.addEventListener('click',()=>activate(tab));
+  tab.addEventListener('keydown',ev=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)) return;
+    ev.preventDefault();
+    activate(ev.key==='Home'?tabs[0]:ev.key==='End'?tabs.at(-1):tabs.find(t=>t!==tab));
+  });
+}
+const copy=document.querySelector('#copy');
+if(copy) copy.addEventListener('click',async()=>{
+  const live=document.querySelector('#copied');
+  const raw=document.querySelector('#raw');
+  try {
+    await navigator.clipboard.writeText(raw.textContent);
+    live.textContent='본문을 복사했어요.';
+  } catch {
+    activate(tabs[1]);
+    const range=document.createRange();
+    range.selectNodeContents(raw);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    live.textContent='선택한 원문을 직접 복사하세요.';
+  }
+});
+const theme=document.querySelector('#theme');
+theme.addEventListener('click',()=>{
+  const dark=document.documentElement.classList.toggle('dark');
+  theme.setAttribute('aria-pressed',String(dark));
+  theme.querySelector('span').textContent=dark?'밝게':'어둡게';
+});</script></body></html>

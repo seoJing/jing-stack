@@ -11,3 +11,4 @@ __pycache__/
 .jing-stack/
 playwright-report/
 test-results/
+/jing-demo/

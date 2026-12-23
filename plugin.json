@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "jing-stack",
+  "version": "2.0.0-rc.2",
+  "description": "기능 설명으로 실제 서비스를 찾고 필요한 소스만 분석해 구현과 검수, PR과 개발 글로 이어 가는 스킬 모음",
+  "extensions": {
+    "com.openai": {
+      "onboardingSkill": "./skills/jing-ot/SKILL.md",
+      "interface": {
+        "displayName": "Jing Stack",
+        "shortDescription": "실제 서비스에서 필요한 부분만 골라 구현하세요",
+        "longDescription": "사이트를 몰라도 유사한 서비스를 찾아 호출부와 구현 분기를 분리하고 테스트와 비교합니다. 검수 보고서와 GitHub 형식의 PR을 확인하고 자신의 문체로 개발 과정을 기록하세요.",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "defaultPrompt": [
+          "$jing-search 카드 팩을 열 때의 3D 공개 연출만 필요해. 비슷한 서비스와 코드를 찾아 로직도 비교해 줘.",
+          "$jing-stack 이번 변경의 검수 보고서와 PR 미리보기를 로컬에 만들어 줘.",
+          "$jing-blog 내 예전 글과 이번 작업을 바탕으로 개발 블로그 초안을 써 줘."
+        ],
+        "brandColor": "#1D4ED8",
+        "composerIcon": "./assets/jing.png",
+        "logo": "./assets/jing.png"
+      }
+    }
+  }
+}

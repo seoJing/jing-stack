@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="256" height="256">
+  <title>Jing Stack</title>
+  <rect width="128" height="128" rx="31" fill="#1d4ed8"/>
+  <g fill="none" stroke-linecap="round" stroke-width="13">
+    <path d="M33 33h62" stroke="#fff"/>
+    <path d="M33 56h28" stroke="#fff"/>
+    <path d="M86 56v18a27 27 0 0 1-52 10" stroke="#fff"/>
+  </g>
+</svg>

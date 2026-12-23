@@ -1,0 +1,46 @@
+{
+  "question": "공개가 끝난 상태에서 다시 그려지면 카드를 다시 뒤집을까요?",
+  "local": "이미 정한 결과는 그대로 두고 화면 상태에 따라 앞면과 뒷면을 표시합니다.",
+  "sources": [
+    {
+      "repo": "AaronCCWong/react-card-flip",
+      "revision": "233baf7455ccdb0b537cd9d25604bd0c5ea4a8cc",
+      "license": "LICENSE",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "example/Example.tsx",
+          "start": 14,
+          "end": 22,
+          "match": "isFlipped={this.state.isFlipped}"
+        },
+        {
+          "role": "implementation",
+          "path": "src/ReactCardFlip.tsx",
+          "start": 62,
+          "end": 110,
+          "match": "backfaceVisibility"
+        },
+        {
+          "role": "test",
+          "path": "test/ReactCardFlip.test.tsx",
+          "start": 26,
+          "end": 43,
+          "match": "rotateY(180deg)"
+        },
+        {
+          "role": "test",
+          "path": "test/ReactCardFlip.test.tsx",
+          "start": 114,
+          "end": 145,
+          "match": "rerender(<Card"
+        }
+      ],
+      "observed": "외부 상태에 따라 양면 회전값을 정하고 같은 상태의 재렌더링을 검사한다.",
+      "take": "앞뒷면을 상태로 표시한다.",
+      "leave": "양방향 무한 회전",
+      "revisit": "다시 감추거나 다른 축을 지원할 때",
+      "probe": "같은 공개 상태를 다시 그려도 회전 각도가 누적되지 않는지 확인합니다."
+    }
+  ]
+}

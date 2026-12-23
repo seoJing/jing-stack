@@ -1,0 +1,514 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>리뷰에서 문제가 발견될 때마다 개발자가 같은 승인을 다시 해야 할까? · Jing Stack</title><style>@layer properties;:root,:host{--spacing: .25rem;--text-xs: .75rem;--text-xs--line-height: calc(1 / .75);--text-sm: .875rem;--text-sm--line-height: calc(1.25 / .875);--font-weight-normal: 400;--font-weight-medium: 500;--font-weight-semibold: 600;--tracking-tight: -.025em;--radius-md: .375rem;--radius-lg: .5rem;--default-transition-duration: .15s;--default-transition-timing-function: cubic-bezier(.4, 0, .2, 1)}@layer base{:root{--background: #fff;--foreground: #171717;--muted: #f5f5f5;--muted-foreground: #616161;--border: #e5e5e5;--primary: #1d4ed8;--primary-foreground: #fff;--mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;color-scheme:light;font-family:-apple-system,BlinkMacSystemFont,Apple SD Gothic Neo,Malgun Gothic,system-ui,sans-serif;color:var(--foreground);background:var(--background);font-synthesis:none;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;line-height:1.6}:root.dark{color-scheme:dark;--background: #121212;--foreground: #f5f5f5;--muted: #212121;--muted-foreground: #b2b2b2;--border: #383838;--primary: #89aaff;--primary-foreground: #111}*,:after,:before{box-sizing:border-box;border:0 solid var(--border)}body,h1,h2,h3,p,pre,dl,dd{margin:0}button,select,summary{cursor:pointer;font:inherit;color:inherit}button,select{background:none}a{color:var(--primary);text-underline-offset:3px}[data-slot=button],[data-slot=item]{text-decoration:none}[data-slot=item]{color:inherit}[data-slot=button],[data-slot=badge]{letter-spacing:-.01em}[data-slot=button]:focus-visible,:focus-visible{outline:2px solid var(--primary);outline-offset:3px}:where(svg){flex-shrink:0}code,pre{font-family:var(--mono)}[hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,:after,:before{transition:none!important}}}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.top-1\/2{top:50%}.right-3\.5{right:calc(var(--spacing) * 3.5)}.ml-auto{margin-left:auto}.flex{display:flex}.hidden{display:none}.inline-flex{display:inline-flex}.size-4{width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.h-8{height:calc(var(--spacing) * 8)}.h-9{height:calc(var(--spacing) * 9)}.w-fit{width:fit-content}.w-full{width:100%}.min-w-0{min-width:0px}.shrink-0{flex-shrink:0}.-translate-y-1\/2{--tw-translate-y: -50% ;translate:var(--tw-translate-x) var(--tw-translate-y)}.appearance-none{appearance:none}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-center{justify-content:center}.gap-0{gap:0px}.gap-1{gap:var(--spacing)}.gap-1\.5{gap:calc(var(--spacing) * 1.5)}.gap-2{gap:calc(var(--spacing) * 2)}.overflow-hidden{overflow:hidden}.rounded-full{border-radius:calc(infinity * 1px)}.rounded-lg{border-radius:var(--radius-lg)}.rounded-md{border-radius:var(--radius-md)}.border{border-style:var(--tw-border-style);border-width:1px}.border-border,.border-input{border-color:var(--border)}.border-transparent{border-color:transparent}.bg-\[Canvas\]{background-color:Canvas}.bg-background,.bg-card{background-color:var(--background)}.bg-primary{background-color:var(--primary)}.bg-secondary{background-color:var(--muted)}.bg-transparent{background-color:transparent}.p-4{padding:calc(var(--spacing) * 4)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-3{padding-inline:calc(var(--spacing) * 3)}.py-0{padding-block:0px}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-2{padding-block:calc(var(--spacing) * 2)}.pr-9{padding-right:calc(var(--spacing) * 9)}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading, var(--text-sm--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading, var(--text-xs--line-height))}.text-\[15px\]{font-size:15px}.font-medium{--tw-font-weight: var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight: var(--font-weight-normal);font-weight:var(--font-weight-normal)}.font-semibold{--tw-font-weight: var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking: var(--tracking-tight);letter-spacing:var(--tracking-tight)}.whitespace-nowrap{white-space:nowrap}.text-\[CanvasText\]{color:CanvasText}.text-card-foreground,.text-foreground{color:var(--foreground)}.text-muted-foreground{color:var(--muted-foreground)}.text-primary{color:var(--primary)}.text-primary-foreground{color:var(--primary-foreground)}.text-secondary-foreground{color:var(--foreground)}.opacity-50{opacity:50%}.shadow-none{--tw-shadow: 0 0 #0000;box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.shadow-xs{--tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / .05));box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.transition-\[color\,box-shadow\]{transition-property:color,box-shadow;transition-timing-function:var(--tw-ease, var(--default-transition-timing-function));transition-duration:var(--tw-duration, var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease, var(--default-transition-timing-function));transition-duration:var(--tw-duration, var(--default-transition-duration))}.outline-none{--tw-outline-style: none;outline-style:none}.select-none{-webkit-user-select:none;user-select:none}.selection\:bg-primary ::selection{background-color:var(--primary)}.selection\:bg-primary::selection{background-color:var(--primary)}.selection\:text-primary-foreground ::selection{color:var(--primary-foreground)}.selection\:text-primary-foreground::selection{color:var(--primary-foreground)}.placeholder\:text-muted-foreground::placeholder{color:var(--muted-foreground)}@media(hover:hover){.hover\:bg-accent:hover{background-color:var(--muted)}.hover\:text-accent-foreground:hover{color:var(--foreground)}}.focus-visible\:border-ring:focus-visible{border-color:var(--primary)}.focus-visible\:ring-\[3px\]:focus-visible{--tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);box-shadow:var(--tw-inset-shadow),var(--tw-inset-ring-shadow),var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow)}.focus-visible\:ring-ring\/50:focus-visible{--tw-ring-color: var(--primary);@supports (color: color-mix(in lab,red,red)){--tw-ring-color: color-mix(in oklab, var(--primary) 50%, transparent)}}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-50:disabled{opacity:50%}.has-\[select\:disabled\]\:opacity-50:has(:is(select:disabled)){opacity:50%}.has-\[\>svg\]\:px-2\.5:has(>svg){padding-inline:calc(var(--spacing) * 2.5)}.aria-invalid\:border-destructive[aria-invalid=true]{border-color:var(--foreground)}.aria-invalid\:ring-destructive\/20[aria-invalid=true]{--tw-ring-color: var(--foreground);@supports (color: color-mix(in lab,red,red)){--tw-ring-color: color-mix(in oklab, var(--foreground) 20%, transparent)}}.data-\[size\=sm\]\:h-8[data-size=sm]{height:calc(var(--spacing) * 8)}.data-\[size\=sm\]\:py-1[data-size=sm]{padding-block:var(--spacing)}@media(width>=40rem){.sm\:p-5{padding:calc(var(--spacing) * 5)}}.dark\:block:where(.dark,.dark *){display:block}.dark\:hidden:where(.dark,.dark *){display:none}.dark\:border-input:where(.dark,.dark *){border-color:var(--border)}.dark\:bg-input\/30:where(.dark,.dark *){background-color:var(--border);@supports (color: color-mix(in lab,red,red)){background-color:color-mix(in oklab,var(--border) 30%,transparent)}}@media(hover:hover){.dark\:hover\:bg-accent\/50:where(.dark,.dark *):hover{background-color:var(--muted)}@supports (color: color-mix(in lab,red,red)){.dark\:hover\:bg-accent\/50:where(.dark,.dark *):hover{background-color:color-mix(in oklab,var(--muted) 50%,transparent)}}.dark\:hover\:bg-input\/50:where(.dark,.dark *):hover{background-color:var(--border)}@supports (color: color-mix(in lab,red,red)){.dark\:hover\:bg-input\/50:where(.dark,.dark *):hover{background-color:color-mix(in oklab,var(--border) 50%,transparent)}}}.dark\:aria-invalid\:ring-destructive\/40:where(.dark,.dark *)[aria-invalid=true]{--tw-ring-color: var(--foreground);@supports (color: color-mix(in lab,red,red)){--tw-ring-color: color-mix(in oklab, var(--foreground) 40%, transparent)}}.\[\&_svg\]\:pointer-events-none svg{pointer-events:none}.\[\&_svg\]\:shrink-0 svg{flex-shrink:0}.\[\&_svg\:not\(\[class\*\=\'size-\'\]\)\]\:size-4 svg:not([class*=size-]){width:calc(var(--spacing) * 4);height:calc(var(--spacing) * 4)}.\[\&\>svg\]\:pointer-events-none>svg{pointer-events:none}.\[\&\>svg\]\:size-3>svg{width:calc(var(--spacing) * 3);height:calc(var(--spacing) * 3)}@media(hover:hover){a.\[a\&\]\:hover\:bg-accent:hover{background-color:var(--muted)}a.\[a\&\]\:hover\:bg-primary\/90:hover{background-color:var(--primary)}@supports (color: color-mix(in lab,red,red)){a.\[a\&\]\:hover\:bg-primary\/90:hover{background-color:color-mix(in oklab,var(--primary) 90%,transparent)}}a.\[a\&\]\:hover\:bg-secondary\/90:hover{background-color:var(--muted)}@supports (color: color-mix(in lab,red,red)){a.\[a\&\]\:hover\:bg-secondary\/90:hover{background-color:color-mix(in oklab,var(--muted) 90%,transparent)}}a.\[a\&\]\:hover\:text-accent-foreground:hover{color:var(--foreground)}}@property --tw-translate-x{syntax: "*"; inherits: false; initial-value: 0;}@property --tw-translate-y{syntax: "*"; inherits: false; initial-value: 0;}@property --tw-translate-z{syntax: "*"; inherits: false; initial-value: 0;}@property --tw-border-style{syntax: "*"; inherits: false; initial-value: solid;}@property --tw-font-weight{syntax: "*"; inherits: false;}@property --tw-tracking{syntax: "*"; inherits: false;}@property --tw-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-shadow-color{syntax: "*"; inherits: false;}@property --tw-shadow-alpha{syntax: "<percentage>"; inherits: false; initial-value: 100%;}@property --tw-inset-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-inset-shadow-color{syntax: "*"; inherits: false;}@property --tw-inset-shadow-alpha{syntax: "<percentage>"; inherits: false; initial-value: 100%;}@property --tw-ring-color{syntax: "*"; inherits: false;}@property --tw-ring-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-inset-ring-color{syntax: "*"; inherits: false;}@property --tw-inset-ring-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@property --tw-ring-inset{syntax: "*"; inherits: false;}@property --tw-ring-offset-width{syntax: "<length>"; inherits: false; initial-value: 0px;}@property --tw-ring-offset-color{syntax: "*"; inherits: false; initial-value: #fff;}@property --tw-ring-offset-shadow{syntax: "*"; inherits: false; initial-value: 0 0 #0000;}@layer properties{@supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x: 0;--tw-translate-y: 0;--tw-translate-z: 0;--tw-border-style: solid;--tw-font-weight: initial;--tw-tracking: initial;--tw-shadow: 0 0 #0000;--tw-shadow-color: initial;--tw-shadow-alpha: 100%;--tw-inset-shadow: 0 0 #0000;--tw-inset-shadow-color: initial;--tw-inset-shadow-alpha: 100%;--tw-ring-color: initial;--tw-ring-shadow: 0 0 #0000;--tw-inset-ring-color: initial;--tw-inset-ring-shadow: 0 0 #0000;--tw-ring-inset: initial;--tw-ring-offset-width: 0px;--tw-ring-offset-color: #fff;--tw-ring-offset-shadow: 0 0 #0000}}}body {
+  font-size: 15px;
+}
+main,
+.shell {
+  width: min(1040px, calc(100% - 64px));
+  margin: auto;
+}
+main {
+  padding: 44px 0 64px;
+}
+.top {
+  border-bottom: 1px solid var(--border);
+}
+.shell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  min-height: 65px;
+}
+.shell > :first-child {
+  flex: none;
+}
+.shell .context {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  text-align: right;
+}
+.mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(245px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.mast h1 {
+  font-size: clamp(26px, 3.35vw, 39px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.29;
+  margin: 10px 0 7px;
+  text-wrap: balance;
+}
+.summary,
+.small,
+.block-head > span,
+.legend,
+.action p,
+figcaption,
+.cell-note,
+footer,
+.evidence p,
+.study p,
+.scope p,
+.refs,
+.meta p {
+  color: var(--muted-foreground);
+}
+.action p {
+  font-size: 13px;
+  margin: 4px 0 0;
+}
+.action strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 22px;
+  margin-bottom: 36px;
+}
+.bar b {
+  font-variant-numeric: tabular-nums;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.032em;
+  line-height: 1.45;
+  font-weight: 650;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.block {
+  margin: 34px 0;
+}
+.block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.block-head > span,
+.block-head > a {
+  font-size: 13px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+figure {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--border);
+}
+figcaption button {
+  margin: -4px -6px -4px 0;
+  color: var(--foreground);
+}
+figcaption button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+}
+html:has(.image-viewer[open]) {
+  overflow: hidden;
+}
+.image-viewer {
+  margin: auto;
+  padding: 0;
+  color: var(--foreground);
+  background: var(--background);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.image-viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.image-viewer::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+.image-viewer > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.image-viewer strong {
+  font-size: 14px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.original {
+  overflow: auto;
+  overscroll-behavior: contain;
+  outline-offset: -3px;
+}
+.original img {
+  display: block;
+  margin-inline: auto;
+}
+figure img,
+figure video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  object-fit: contain;
+}
+figure:only-child {
+  grid-column: 1 / -1;
+}
+.lead figure img {
+  max-height: 480px;
+}
+.legend {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.findings p {
+  margin: 7px 0;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.filter {
+  display: none;
+}
+.filter.ready {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+.filter select {
+  color: var(--foreground);
+}
+.guide {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.guide strong {
+  font: 500 12px var(--mono);
+}
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 13px 0;
+  align-items: center;
+}
+.flow span {
+  padding: 3px 8px;
+  background: var(--muted);
+  border-radius: 5px;
+  font-size: 12px;
+}
+.flow .arrow {
+  background: none;
+  padding: 0;
+  color: var(--muted-foreground);
+}
+.table-wrap {
+  overflow: auto;
+}
+.empty-result {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+thead th {
+  padding: 11px 14px;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-weight: 550;
+}
+tbody td,
+tbody th {
+  border-top: 1px solid var(--border);
+  padding: 14px;
+  vertical-align: top;
+}
+tbody th {
+  font-weight: 600;
+}
+.cell-note {
+  display: block;
+  margin-top: 4px;
+  font-weight: 400;
+}
+tr[hidden] {
+  display: none;
+}
+.evidence {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+}
+.evidence p {
+  margin: 5px 0 8px;
+  font-size: 14px;
+}
+.evidence figure video {
+  max-height: 510px;
+}
+.meta {
+  border-top: 1px solid var(--border);
+  padding: 16px 0;
+  font-size: 13px;
+}
+.meta p {
+  margin-top: 8px;
+}
+footer {
+  font-size: 12px;
+  margin-top: 12px;
+}
+.study-row {
+  border-top: 1px solid var(--border);
+}
+.study-row summary,
+.scope summary,
+.meta summary {
+  font-weight: 550;
+  font-size: 14px;
+}
+.study-row summary {
+  padding: 14px 0;
+}
+.study-row summary::marker,
+.meta summary::marker,
+.scope summary::marker {
+  color: var(--muted-foreground);
+}
+.study-row summary code {
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-left: 0.5em;
+}
+.study p,
+.scope p {
+  font-size: 14px;
+  margin: 8px 0 16px;
+}
+.study-row p {
+  margin-top: 0;
+  color: var(--foreground);
+}
+.study-row dl {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 9px;
+  font-size: 14px;
+}
+.study-row dt {
+  color: var(--muted-foreground);
+}
+.study-row dd {
+  margin: 0;
+}
+.study-row .observation {
+  padding: 16px;
+  background: var(--muted);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.study-row .observation h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+.study-row .observation p {
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.study-row .observation p:last-child {
+  margin: 12px 0 0;
+}
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  font-size: 12px;
+  padding: 16px 0 22px;
+}
+.refs a {
+  overflow-wrap: anywhere;
+}
+.scope p:last-child {
+  margin-bottom: 0;
+}
+.scope code,
+.meta code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  main,
+  .shell {
+    width: calc(100% - 36px);
+  }
+  .shell .context {
+    font-size: 11px;
+  }
+  .shell {
+    min-height: 58px;
+  }
+  main {
+    padding-top: 26px;
+  }
+  .mast {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .bar {
+    margin: 12px 0 26px;
+  }
+  .block {
+    margin: 26px 0;
+  }
+  .study-row dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .study-row dd {
+    margin-bottom: 8px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .lead figure img {
+    max-height: 68vh;
+  }
+  figcaption {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+  table,
+  tbody,
+  tr,
+  td,
+  th[scope='row'] {
+    display: block;
+  }
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  tbody tr {
+    padding: 10px 13px;
+  }
+  tbody tr:first-child {
+    border-top: 0;
+  }
+  tbody td,
+  tbody th {
+    border: 0;
+    padding: 3px 0;
+  }
+  .cell-note {
+    display: inline;
+    margin-left: 5px;
+  }
+}
+
+.source-page main,
+.source-page .shell {
+  max-width: 780px;
+}
+.source-page main {
+  padding-top: 0;
+}
+.source-page .block-head {
+  display: block;
+}
+.source-page h1 {
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  text-wrap: balance;
+  margin: 42px 0 8px;
+}
+.source-page .study > p {
+  font-size: 16px;
+  margin: 20px 0 28px;
+  color: var(--foreground);
+}
+.source-page .study-row summary {
+  padding: 18px 0;
+  font-size: 16px;
+}
+.source-page .study-row p {
+  font-size: 15px;
+}
+.source-page footer {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+</style></head>
+<body class="source-page"><header class="top"><div class="shell"><span class="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 128 128" class="text-primary"><rect width="128" height="128" rx="31" fill="currentColor"></rect><path d="M33 33h62 M33 56h28 M86 56v18a27 27 0 0 1-52 10" fill="none" class="text-primary-foreground" stroke="currentColor" stroke-linecap="round" stroke-width="13"></path></svg>Jing Stack</span><span data-slot="badge" data-variant="outline" class="inline-flex w-fit shrink-0 items-center justify-center overflow-hidden border px-2 text-xs whitespace-nowrap transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;&gt;svg]:pointer-events-none [&amp;&gt;svg]:size-3 border-border text-foreground [a&amp;]:hover:bg-accent [a&amp;]:hover:text-accent-foreground gap-1.5 rounded-md py-1 font-normal">코드 선례</span></div></header>
+<main><section class="block study"><div class="block-head"><h1>리뷰에서 문제가 발견될 때마다 개발자가 같은 승인을 다시 해야 할까?</h1>
+    <span>코드 선례 3건</span></div><p>처음에는 변경 지문이 조금만 달라져도 사람이 다시 승인해야 했다. 의도와 대상이 유지되는 수정만 한 번의 동의로 다룬다.</p>
+    <details class="study-row" open><summary>pre-commit/pre-commit <code>aa48766b</code></summary>
+    <p>pre-commit은 훅의 종료 코드가 0이어도 실행 전후 파일이 달라지면 실패로 처리한다.</p><dl><dt>선택</dt><dd>외부 검토 전후의 변경 지문, 규칙과 보고서를 대조한다.</dd><dt>제외</dt><dd>프로젝트 훅의 설치와 실행 환경 관리는 가져오지 않는다.</dd><dt>다시 볼 때</dt><dd>리뷰어가 직접 파일을 수정하는 흐름이 필요해지면 작업 폴더 격리를 다시 검토한다.</dd><dt>확인 방법</dt><dd>리뷰 도중 작업 파일이 바뀌면 통과 기록이 생기지 않아야 한다.</dd></dl>
+    <div class="refs"><a rel="noreferrer noopener" target="_blank" href="https://github.com/pre-commit/pre-commit/blob/aa48766b888990e7b118d12cf757109d96e65a7e/pre_commit/commands/run.py#L294-L302">호출부 · pre_commit/commands/run.py L294–302 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/pre-commit/pre-commit/blob/aa48766b888990e7b118d12cf757109d96e65a7e/pre_commit/commands/run.py#L202-L213">구현 · pre_commit/commands/run.py L202–213 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/pre-commit/pre-commit/blob/aa48766b888990e7b118d12cf757109d96e65a7e/tests/commands/run_test.py#L184-L210">테스트 · tests/commands/run_test.py L184–210 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/pre-commit/pre-commit/blob/aa48766b888990e7b118d12cf757109d96e65a7e/LICENSE">라이선스 ↗</a></div></details><details class="study-row" ><summary>sindresorhus/p-retry <code>043395ab</code></summary>
+    <p>p-retry는 재시도 가능 여부와 남은 기회, 시간을 따로 확인한다. 중단 신호는 다시 시도하지 않는다.</p><dl><dt>선택</dt><dd>검토가 끝나고 차단 지적이 나온 경우에만 수정한 후보를 다시 보낸다.</dd><dt>제외</dt><dd>시간이 지나면 같은 요청을 자동 재전송하는 기능은 제외한다.</dd><dt>다시 볼 때</dt><dd>제공자가 중복 호출 방지와 요청별 상태 조회를 지원하면 전송 실패 복구를 검토한다.</dd><dt>확인 방법</dt><dd>불완전한 응답과 같은 패치는 다시 보내지 않고 횟수나 시간이 소진되면 중단한다.</dd></dl>
+    <div class="refs"><a rel="noreferrer noopener" target="_blank" href="https://github.com/sindresorhus/p-retry/blob/043395ab00c4c902ee5e0305ce2d738a9cc87a3a/index.js#L189-L211">호출부 · index.js L189–211 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/sindresorhus/p-retry/blob/043395ab00c4c902ee5e0305ce2d738a9cc87a3a/index.js#L92-L117">구현 · index.js L92–117 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/sindresorhus/p-retry/blob/043395ab00c4c902ee5e0305ce2d738a9cc87a3a/test.js#L250-L270">테스트 · test.js L250–270 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/sindresorhus/p-retry/blob/043395ab00c4c902ee5e0305ce2d738a9cc87a3a/license">라이선스 ↗</a></div></details><details class="study-row" ><summary>cli/cli <code>c20a4a2a</code></summary>
+    <p>GitHub CLI는 본문 파일을 읽어 제출 값에 넣는다. 브라우저 미리보기로 분기하기 전에도 푸시 처리 경로를 거친다.</p><dl><dt>선택</dt><dd>미리 본 Markdown 파일의 원본 바이트와 제목, 저장소, 브랜치, 커밋 메시지를 두 번째 승인에 묶는다.</dd><dt>제외</dt><dd>미리보기에서 원격 브랜치와 PR을 생성하지 않는다.</dd><dt>다시 볼 때</dt><dd>서버 렌더링과 완전히 같은 결과가 필요할 때만 네트워크 미리보기를 별도로 검토한다.</dd><dt>확인 방법</dt><dd>로컬 HTML을 열어도 요청이 없어야 하며, 본문 한 글자를 바꾸면 기존 승인 값으로 검사할 수 없어야 한다.</dd></dl>
+    <div class="refs"><a rel="noreferrer noopener" target="_blank" href="https://github.com/cli/cli/blob/c20a4a2ae9751ca3224189c5247de241c62e9202/pkg/cmd/pr/create/create.go#L553-L576">호출부 · pkg/cmd/pr/create/create.go L553–576 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/cli/cli/blob/c20a4a2ae9751ca3224189c5247de241c62e9202/pkg/cmd/pr/create/create.go#L296-L304">구현 · pkg/cmd/pr/create/create.go L296–304 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/cli/cli/blob/c20a4a2ae9751ca3224189c5247de241c62e9202/pkg/cmd/pr/create/create.go#L973-L1004">구현 · pkg/cmd/pr/create/create.go L973–1004 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/cli/cli/blob/c20a4a2ae9751ca3224189c5247de241c62e9202/pkg/cmd/pr/create/create_test.go#L386-L410">테스트 · pkg/cmd/pr/create/create_test.go L386–410 ↗</a><a rel="noreferrer noopener" target="_blank" href="https://github.com/cli/cli/blob/c20a4a2ae9751ca3224189c5247de241c62e9202/LICENSE">라이선스 ↗</a></div></details></section>
+<footer>고정한 소스에서 확인한 범위입니다. 확인 방법은 제안이며 실행 결과는 별도 검수 보고서에서 다룹니다.</footer>
+</main></body></html>

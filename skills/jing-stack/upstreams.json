@@ -1,4 +1,30 @@
 {
+  "rea": {
+    "repo": "morluto/rea",
+    "rev": "bf7edeb7805e5867ae9feb9f92fb9cdd7554e7c7",
+    "license": "MIT",
+    "originalFiles": {
+      "src/domain/javascript/javascriptFeatureGraphIndex.ts": "7db97b0544361ffbf0e69b674a39db73c7eb401049fb5ec3c188c8b637ed40e3",
+      "src/domain/javascript/javascriptFeatureTraversal.ts": "c112d32fbc73b5ae7a82daf3749c9499b1c8524108a31b28ed401a08e0eb098c"
+    },
+    "files": {
+      "feature.mjs": "5599acbace4e55f74529ca1bdf1ef08b493efe8cd3af0c0947af7bda12eefc0e",
+      "LICENSE": "798f9e4d18e49b30bf2f12696c8ced73dc4e1413da375a333d01281543a1ea8b"
+    }
+  },
+  "draftmancer": {
+    "repo": "Senryoku/Draftmancer",
+    "rev": "d11708ad5adbef3117c5a053e114796e08725e21",
+    "license": "MIT",
+    "excerpt": "client/src/helper.ts#L215-L228",
+    "excerptSha256": "0103e8998b24343dbf8ae7fb73e69cc8a2f59b1fb7ee138c7937eeedd8ed1ef5",
+    "files": {
+      "baseline.mjs": "0cdf98293218b20bf34c67256b91833c23d3238e3052a8495490db1faba24ef2",
+      "LICENSE": "5a9cf004ad68850d0e093b286228795249f8974a46036496073abbaca3f475cc"
+    }
+  },
+  "shadcn-ui": {"repo":"shadcn-ui/ui","rev":"b37b8de86abf8da35698ac8a0249118959330ed6","license":"MIT","path":"apps/v4/registry/new-york-v4/ui","components":["badge","button","card","item","native-select","separator"]},
+  "marked": {"repo":"markedjs/marked","version":"18.0.11","license":"MIT","package":"https://registry.npmjs.org/marked/-/marked-18.0.11.tgz","integrity":"sha512-HnslJfsZkRPBDJRHvVtAaWlZHEpSu7u8LgQuJCELjRKuWR+hpq4A7sLq3p8HaI9ypVoXDXxV34CsQJEe1+J5Aw==","files":{"marked.mjs":"05e41134d075ad3a009a748d6c779c3d83cea9b942be911c2d9abade36d1dd31","LICENSE":"8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"}},
   "pstack": {"repo":"cursor/plugins","rev":"e58dd043600587dbaf58ba315e7f2b38373eeb43","license":"MIT","files":["pstack/LICENSE","pstack/skills/sharpen/SKILL.md","pstack/skills/unslop/SKILL.md","pstack/skills/ketchup/SKILL.md","pstack/skills/ketchup-video/SKILL.md","pstack/skills/teach/SKILL.md","pstack/skills/how/SKILL.md","pstack/skills/why/SKILL.md"]},
   "ecc": {"repo":"affaan-m/ECC","rev":"3f14a103a8694e51c1df9a806217a6d0b5f7a6f7","license":"MIT","files":["LICENSE","skills/coding-standards/SKILL.md","skills/verification-loop/SKILL.md"]},
   "ocr": {"repo":"alibaba/open-code-review","rev":"f921d6a0","version":"1.13.12","license":"Apache-2.0"},

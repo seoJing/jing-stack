@@ -1,3 +1,4 @@
+import {ui,fill} from './ui.mjs';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { findChromeBinary, startRecording } from 'chrome-capture/playwright';
@@ -9,28 +10,37 @@ const escape = (text) => String(text).replace(/[&<>"']/g, (char) => ({
 
 function renderReport(title, status, summary, chrome) {
   return `<!doctype html>
-<html lang="en">
+<html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>${escape(title)}</title>
-<style>
-  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; font: 1rem system-ui; }
-  img, video { display: block; max-width: 100%; height: auto; }
-  figure { margin: 1rem 0; } figcaption { margin-top: .5rem; }
-  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+<style>${ui.css}
+  main { margin: 2rem auto; padding: 0 1rem; max-width: 64rem; }
+  h1 { margin:28px 0 8px; font-size:clamp(22px,3vw,32px); letter-spacing:-.035em }
+  h2 { margin:32px 0 10px; font-size:18px }
+  img,video { display:block; max-width:100%; height:auto; margin:auto }
+  figure { margin: 0; min-width:0; }
+  figcaption { font-size:13px; padding:0 0 5px; color:var(--muted-foreground) }
+  .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+  .pair img,video { border:1px solid var(--border); border-radius:8px }
+  p { margin:10px 0; font-size:14px; color:var(--muted-foreground) }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.7 var(--mono) }
+  @media(max-width:520px){.pair{grid-template-columns:1fr}}
 </style>
 <main>
+  ${ui.brand}
   <h1>${escape(title)}</h1>
-  <h2>Test summary</h2>
-  <p><strong>${status}</strong> · Chrome ${escape(chrome)}</p>
+  <p>${fill(ui.status,(status==='passed'?ui.pass:ui.fail)+status)} · Chrome ${escape(chrome)}</p>
   <pre>${escape(summary)}</pre>
-  <h2>Screenshots</h2>
-  <figure><img src="before.png" alt="Page before the test"><figcaption>Before</figcaption></figure>
-  <figure><img src="after.png" alt="Page after the test"><figcaption>After</figcaption></figure>
-  <h2>Recording</h2>
-  <video controls preload="auto" src="recording.mp4"></video>
-  <p><a href="recording.mp4">Open the original MP4</a></p>
+  <h2>테스트 전후 화면</h2>
+  <div class="pair">
+    <figure><figcaption>실행 전</figcaption><img src="before.png" alt="테스트 전 화면"></figure>
+    <figure><figcaption>실행 후</figcaption><img src="after.png" alt="테스트 후 화면"></figure>
+  </div>
+  <h2>동작 녹화</h2>
+  <video controls playsinline aria-label="테스트 과정" preload="auto" src="recording.mp4"></video>
+  <p><a href="recording.mp4">원본 MP4 열기</a></p>
 </main>
 </html>
 `;

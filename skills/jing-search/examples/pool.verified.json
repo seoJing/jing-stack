@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "question": "카드 지급 시점을 뒤집기 종료와 묶어야 할까요?",
+  "local": "한 요청의 결과가 이미 정해져 있을 때 연출을 생략하거나 다시 봐도 획득 수가 유지되어야 합니다.",
+  "sources": [
+    {
+      "observed": "일반 Sealed 요청에서 서버는 유효한 수량을 검사하고 부스터를 만듭니다. 플레이어별 목록을 저장하고 sealedBoosters를 보냅니다. 클라이언트가 강조하는 부분과 전체 목록이 다릅니다.",
+      "take": "결과를 한 번 확정하고 전체 목록과 표시할 부분을 분리합니다.",
+      "leave": "멀티플레이 로비, 팀 분배, 세부 확률, 로그와 서버 인프라는 가져오지 않습니다.",
+      "revisit": "실제 공유 재화, 결제, 여러 기기 간 동기화가 생기면 서버 기록과 중복 요청 처리를 검토합니다.",
+      "probe": "동일한 결과를 두 번 받아도 중복 지급하지 않고, 연출을 건너뛰어도 전체 목록을 유지하는지 확인합니다.",
+      "repo": "Senryoku/Draftmancer",
+      "revision": "d11708ad5adbef3117c5a053e114796e08725e21",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "client/src/App.vue",
+          "start": 505,
+          "end": 509,
+          "sha256": "c6f681e944fe4ec9e8b806695a008f7d9cfb3749e0a5603fbb0b134b756e6f06",
+          "id": "sealed"
+        },
+        {
+          "role": "implementation",
+          "path": "client/src/App.ts",
+          "start": 3165,
+          "end": 3180,
+          "sha256": "803b49ca180d6af3aaf7958e6d470fe26f1d8e606e4e715ef503477b4226bf90",
+          "id": "route"
+        },
+        {
+          "role": "caller",
+          "path": "client/src/App.ts",
+          "start": 3198,
+          "end": 3208,
+          "sha256": "107320b4dedbe29456fc26ac509c66c2f9f2ca5a3526b879d424164f136004c5",
+          "id": "send"
+        },
+        {
+          "role": "caller",
+          "path": "src/server.ts",
+          "start": 1782,
+          "end": 1782,
+          "sha256": "e7066e0a7bd35d81d402b9ac794ee87fada1199f15451535d1a731c23d0c425f",
+          "id": "receive"
+        },
+        {
+          "role": "implementation",
+          "path": "src/server.ts",
+          "start": 1473,
+          "end": 1485,
+          "sha256": "85e658ce56086bd35abad591b55b093efd4f1c125c2e8ba91329c2e007bc7946",
+          "id": "validate"
+        },
+        {
+          "role": "implementation",
+          "path": "src/Session.ts",
+          "start": 3294,
+          "end": 3320,
+          "sha256": "6194447788860efec5fea576bcddf5d130cc4b3c82f547496d361f843cccebff",
+          "id": "assign"
+        },
+        {
+          "role": "test",
+          "path": "test/test.ts",
+          "start": 2531,
+          "end": 2541,
+          "sha256": "0bb4d30f6fc7ad8d825b9156af006f3e404df1b29d03f140056d469d51f353fa",
+          "id": "count"
+        },
+        {
+          "role": "caller",
+          "path": "client/src/App.ts",
+          "start": 1416,
+          "end": 1426,
+          "sha256": "16f065e960dac592d2b93574b1db28b55d19911a81ceb73fa11bf426cfc7e9cd",
+          "id": "present"
+        }
+      ],
+      "license": "LICENSE",
+      "licenseSha256": "5a9cf004ad68850d0e093b286228795249f8974a46036496073abbaca3f475cc",
+      "product": {
+        "name": "Draftmancer",
+        "url": "https://draftmancer.com/",
+        "identity": {
+          "role": "identity",
+          "path": "client/template/index.html",
+          "start": 29,
+          "end": 29,
+          "sha256": "f51877563efbcb9e25888dfae9a6c2572a638690b1e6a25c4b171b15e389867f"
+        },
+        "focus": "pool",
+        "entry": "sealed",
+        "connections": [
+          [
+            "sealed",
+            "route"
+          ],
+          [
+            "route",
+            "send"
+          ],
+          [
+            "send",
+            "receive"
+          ],
+          [
+            "receive",
+            "validate"
+          ],
+          [
+            "validate",
+            "assign"
+          ],
+          [
+            "assign",
+            "count"
+          ],
+          [
+            "assign",
+            "present"
+          ]
+        ],
+        "omitted": {
+          "nodes": 6,
+          "edges": 6
+        },
+        "unknown": "원본 테스트는 전달된 묶음 수만 단언합니다. 중복 지급 방지와 재시도는 우리 쪽에 추가할 조건입니다.",
+        "files": 7,
+        "bytes": 609393,
+        "tests": "located",
+        "scope": "source-only"
+      }
+    }
+  ]
+}

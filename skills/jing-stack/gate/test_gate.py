@@ -5,10 +5,12 @@ from pathlib import Path
 import pty
 import re
 import select
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import time
 
 CLI = Path(__file__).with_name('ocr_gate.py')
 VERSION = 'open-code-review v1.13.12 (f921d6a0) darwin/arm64'
@@ -76,6 +78,255 @@ class GateTest(unittest.TestCase):
             if p.poll() is None:
                 p.kill()
                 p.wait()
+
+    def report(self, prefix="QA"):
+        info = self.command('preflight', '--json', '--rounds', str(getattr(self, 'rounds', 5)))
+        self.assertEqual(info.returncode, 0, info.stderr)
+        data = json.loads(info.stdout)
+        self.assertEqual(data['branch'], 'task')
+        self.assertEqual(data['paths'], ['arithmetic.py'])
+        self.assertNotIn('def add', info.stdout.decode())
+        self.html = self.d / 'report.html'
+        self.html.write_text(f'<meta name="jing-base" content="{data["base"]}">'
+                             f'<meta name="jing-candidate" content="{data["candidate"]}">'
+                             f'<meta name="jing-plan" content="{data["review_plan"]}">'
+                             f'<meta name="jing-checks" content="ready"><main>{prefix}</main>')
+        return data['candidate']
+
+    def prepare(self, rounds=5):
+        self.rounds = rounds
+        self.report()
+        data = self.command('prepare', '--report', self.html, '--rounds', str(rounds))
+        self.assertEqual(data.returncode, 0, data.stderr)
+        self.assertFalse(self.marker.exists())
+        return json.loads(data.stdout)['scope']
+
+    def begin(self, scope, **flags):
+        return self.command('review', '--approved-scope', scope, '--report', self.html,
+                            env=dict(self.env, **flags))
+
+    def fix(self, text='# fixed'):
+        self.file.write_text('def add(a, b):\n    return a + b\n' + text + '\n')
+        self.git('add', self.file.name)
+
+    def retry(self, scope, **flags):
+        return self.command('retry', '--scope', scope, '--report', self.html,
+                            env=dict(self.env, **flags))
+
+    def test_one_scope_allows_fixes_only_and_final_receipt_binds_last_revision(self):
+        scope = self.prepare()
+        rejected = self.begin(scope, FIXTURE_BLOCKING='yes')
+        self.assertEqual(rejected.returncode, 2, rejected.stderr)
+        self.assertIn(b'high/bug', rejected.stderr)
+        self.assertNotEqual(self.command('verify').returncode, 0)
+        self.marker.unlink()
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+        self.fix()
+        self.assertNotEqual(self.retry(scope).returncode, 0)  # previous report
+        self.assertFalse(self.marker.exists())
+        final = self.report()
+        passed = self.retry(scope)
+        self.assertEqual(passed.returncode, 0, passed.stderr)
+        self.assertIn(final.encode(), passed.stdout)
+        self.assertIn(final.encode(), self.command('verify').stdout)
+        proof = json.loads(self.command('verify','--json').stdout)
+        self.assertIs(proof['verified'],True)
+        self.assertEqual(proof['branch'],'task')
+        self.assertEqual(proof['candidate'],final)
+        self.assertEqual(proof['review']['rounds'],2)
+        self.assertNotEqual(proof['review']['original'],final)
+        self.marker.unlink()
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.assertNotEqual(self.begin(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+        self.assertEqual(self.command('verify').returncode, 0)
+        self.git('commit', '-qm', 'fixed')
+        head = self.git('rev-parse', 'HEAD').strip().decode()
+        published = self.command('verify','--push',head,'--json')
+        self.assertEqual(published.returncode, 0, published.stderr)
+        self.assertEqual(json.loads(published.stdout)['message'],'fixed')
+
+    def test_plan_duration_and_rounds_bind_the_displayed_report(self):
+        self.report()
+        for key, value in (('--minutes','121'), ('--rounds','9')):
+            result = self.command('prepare','--report',self.html,key,value)
+            self.assertNotEqual(result.returncode,0)
+            self.assertIn(b'budget',result.stderr)
+        self.html.write_text(self.html.read_text().replace('jing-plan','missing'))
+        self.assertNotEqual(self.command('prepare','--report',self.html).returncode,0)
+        self.assertFalse(self.marker.exists())
+
+    def test_cancel_revokes_a_passed_cycle(self):
+        scope = self.prepare()
+        self.assertEqual(self.begin(scope).returncode,0)
+        self.assertEqual(self.command('verify').returncode,0)
+        self.assertEqual(self.command('cancel','--scope',scope).returncode,0)
+        self.assertNotEqual(self.command('verify').returncode,0)
+
+    def test_failed_or_missing_local_checks_cannot_open_a_cycle(self):
+        self.report()
+        self.html.write_text(self.html.read_text().replace('content="ready"', 'content="open"'))
+        run = self.command('prepare','--report',self.html)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertFalse(self.marker.exists())
+
+    def test_successful_provider_cannot_pass_a_worktree_changed_while_reviewing(self):
+        scope = self.prepare()
+        reply = self.begin(scope, FIXTURE_MUTATE='1')
+        self.assertTrue(self.marker.exists())
+        self.assertNotEqual(reply.returncode, 0)
+        self.assertNotIn(b'PASS', reply.stdout)
+        self.git('restore', '--worktree', '--', self.file.name)
+        self.assertNotEqual(self.command('verify').returncode, 0)
+        self.marker.unlink()
+        self.assertNotEqual(self.begin(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+
+    def test_scope_requires_actual_initial_report_and_approval(self):
+        scope = self.prepare()
+        self.assertNotEqual(self.begin('0' * 64).returncode, 0)
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.html.write_text(self.html.read_text() + 'changed')
+        self.assertNotEqual(self.begin(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+
+    def test_scope_rejects_changed_initial_patch_even_for_same_path(self):
+        scope = self.prepare()
+        self.fix()
+        self.report()
+        self.assertNotEqual(self.begin(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+
+    def test_out_of_scope_and_changed_rules_never_reach_provider(self):
+        scope = self.prepare()
+        self.assertEqual(self.begin(scope, FIXTURE_BLOCKING='yes').returncode, 2)
+        self.marker.unlink()
+        self.fix()
+        self.report()
+        (self.wt/'extra.py').write_text('extra')
+        self.git('add','extra.py')
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+        self.git('rm', '-f', 'extra.py')
+        second = self.prepare()
+        self.assertEqual(self.begin(second, FIXTURE_BLOCKING='yes').returncode, 2)
+        self.marker.unlink()
+        self.fix('# again')
+        self.report()
+        self.assertNotEqual(self.retry(second, FIXTURE_RULE='another').returncode, 0)
+        self.assertFalse(self.marker.exists())
+
+    def test_scope_stops_at_limit_and_on_repeated_patches(self):
+        scope = self.prepare(3)
+        self.assertEqual(self.begin(scope, FIXTURE_BLOCKING='1').returncode, 2)
+        self.fix()
+        self.report()
+        self.assertEqual(self.retry(scope, FIXTURE_BLOCKING='1').returncode, 2)
+        self.marker.unlink()
+        self.file.write_text('def add(a, b):\n    return a + b\n')
+        self.git('add', self.file.name)
+        self.report()
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+        self.fix('# second')
+        self.report()
+        last = self.retry(scope, FIXTURE_BLOCKING='1')
+        self.assertEqual(last.returncode, 1, last.stderr)
+        self.assertIn(b'limit', last.stderr)
+        self.marker.unlink()
+        self.fix('# third')
+        self.report()
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+        self.assertNotEqual(self.command('verify').returncode, 0)
+
+    def test_changing_a_tool_or_executable_mode_is_outside_the_scope(self):
+        scope = self.prepare()
+        self.assertEqual(self.begin(scope,FIXTURE_BLOCKING='1').returncode,2)
+        self.marker.unlink()
+        self.fix()
+        self.report()
+        reviewer=self.bin/'claude'
+        data=reviewer.read_bytes()
+        reviewer.write_bytes(data+b'\n')
+        self.assertNotEqual(self.retry(scope).returncode,0)
+        self.assertFalse(self.marker.exists())
+        # Prepare another isolated cycle with the current tool, then change the file mode.
+        scope=self.prepare()
+        self.assertEqual(self.begin(scope,FIXTURE_BLOCKING='1').returncode,2)
+        self.marker.unlink()
+        self.git('config','core.filemode','true')
+        self.file.chmod(0o755)
+        self.fix('# executable')
+        self.report()
+        self.assertNotEqual(self.retry(scope).returncode,0)
+        self.assertFalse(self.marker.exists())
+
+    @unittest.skipUnless(shutil.which('node'),'Node required to test the local PR renderer')
+    def test_real_verification_output_matches_the_same_offline_pr_before_and_after_commit(self):
+        scope=self.prepare()
+        self.assertEqual(self.begin(scope,FIXTURE_BLOCKING='1').returncode,2)
+        self.fix('# resolved')
+        self.report()
+        self.assertEqual(self.retry(scope).returncode,0)
+        proof=self.d/'proof.json'
+        proof.write_bytes(self.command('verify','--json').stdout)
+        before=json.loads(proof.read_bytes())
+        meta=self.d/'metadata.json'
+        body=self.d/'body.md'
+        html=self.d/'pr.html'
+        commit='test: resolve the fixture'
+        meta.write_text(json.dumps(dict(repo='example/temporary', author='tester',title='Fixture',
+            commit=commit,base='main',baseSha=before['base'],head=before['branch'],candidate=before['candidate'],
+            draft=True,review={**before['review'],'changes':'Fixed a regression.'})))
+        body.write_text('## Example\n\nLocal test only.\n')
+        def render(*args):
+            return subprocess.run([shutil.which('node'),CLI.parents[1]/'evidence/preview.mjs',
+                                   'pr',meta,body,html,*args],cwd=self.d,capture_output=True,timeout=20)
+        preview=render()
+        self.assertEqual(preview.returncode,0,preview.stderr)
+        check=['--check',json.loads(preview.stdout)['preview'],'--verified',proof]
+        self.assertEqual(render(*check).returncode,0)
+        self.git('commit','-qm',commit)
+        head=self.git('rev-parse','HEAD').decode().strip()
+        result=self.command('verify','--push',head,'--json')
+        self.assertEqual(result.returncode,0,result.stderr)
+        proof.write_bytes(result.stdout)
+        self.assertEqual(json.loads(render(*check).stdout)['commit'],head)
+        body.write_text('## Changed')
+        self.assertNotEqual(render(*check).returncode,0)
+
+    def test_scope_never_retries_malformed_or_incomplete_output(self):
+        scope = self.prepare()
+        self.assertEqual(self.begin(scope, FIXTURE_PARTIAL='1').returncode, 1)
+        self.marker.unlink()
+        self.fix()
+        self.report()
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
+
+    def test_cancel_and_expiry(self):
+        scope = self.prepare()
+        self.assertEqual(self.command('cancel', '--scope', scope).returncode, 0)
+        self.assertNotEqual(self.begin(scope).returncode, 0)
+        new = self.prepare()
+        self.assertNotEqual(scope, new)
+        self.assertNotEqual(self.begin(scope).returncode, 0)
+        state, = self.d.glob('jing-stack-ocr-gate-*/*.cycle')
+        data = json.loads(state.read_bytes())
+        data['expires'] = int(time.time()) - 5
+        state.write_text(json.dumps(data))
+        self.assertNotEqual(self.begin(new).returncode, 0)
+        self.assertFalse(self.marker.exists())
+
+    def test_scope_rejects_probable_secret_on_fix(self):
+        scope = self.prepare()
+        self.assertEqual(self.begin(scope, FIXTURE_BLOCKING='1').returncode, 2)
+        self.marker.unlink()
+        self.fix('# -----BEGIN ' + 'PRIVATE KEY-----')
+        self.assertNotEqual(self.retry(scope).returncode, 0)
+        self.assertFalse(self.marker.exists())
 
     def test_pass_then_verify_before_commit_and_push(self):
         first = self.command('fingerprint')
@@ -213,6 +464,7 @@ class GateTest(unittest.TestCase):
                           ' if os.getenv("FIXTURE_OMIT_DELETION"): reviewed=[f for f in reviewed if f["path"] != old]\n'
                           'out=dict(status="complete",incomplete_reason="none",fingerprint=p["fingerprint"],reviewed=[] if os.getenv("FIXTURE_PARTIAL") else reviewed,findings=findings)\n'
                           'mode=os.getenv("FIXTURE_REVIEW_RESPONSE")\n'
+                          f'if os.getenv("FIXTURE_MUTATE"): pathlib.Path({str(self.file)!r}).write_text("# changed while reviewing")\n'
                           'if mode == "incomplete": out.update(status="incomplete",incomplete_reason="input_truncated")\n'
                           'if mode == "inconsistent-reason": out["incomplete_reason"]="review_not_completed"\n'
                           'if mode == "invalid-reason": out.update(status="incomplete",incomplete_reason="must-not-echo-fixture")\n'

@@ -1,0 +1,81 @@
+{
+  "title": "같은 변경을 다시 검토해도 될까요?",
+  "label": "오프라인 예제 · 최초 검수",
+  "summary": "검토 요청에 횟수 제한을 적용했습니다.",
+  "decision": "2개 조건 확인",
+  "risk": "리뷰 응답은 모의 처리했습니다. 실제 외부 전송은 없습니다.",
+  "requirements": [
+    {
+      "id": "R1",
+      "title": "허용 횟수 안에서 재검토 여부를 결정한다."
+    }
+  ],
+  "cases": [
+    {
+      "id": "C1",
+      "requirement": "R1",
+      "title": "새 후보",
+      "environment": "임시 Git 저장소",
+      "method": "Python",
+      "expected": "True",
+      "observed": "True",
+      "status": "pass",
+      "evidence": [
+        "E1"
+      ]
+    },
+    {
+      "id": "C2",
+      "requirement": "R1",
+      "title": "횟수 제한",
+      "environment": "임시 Git 저장소",
+      "method": "Python",
+      "expected": "False",
+      "observed": "False",
+      "status": "pass",
+      "evidence": [
+        "E2"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "title": "새 후보",
+      "note": "can_retry('A', 'B', 1, 3) → True",
+      "media": [],
+      "base": "988a34dd667f3b456a2c033443a5187cd8a70002",
+      "candidate": "1fc26d0d94af55bdd35bf95d0131f832c347c7ab60d75752c5b1d94efc1b56c5"
+    },
+    {
+      "id": "E2",
+      "title": "횟수 제한",
+      "note": "can_retry('A', 'B', 3, 3) → False",
+      "media": [],
+      "base": "988a34dd667f3b456a2c033443a5187cd8a70002",
+      "candidate": "1fc26d0d94af55bdd35bf95d0131f832c347c7ab60d75752c5b1d94efc1b56c5",
+      "source": "sindresorhus/p-retry@043395ab00c4c902ee5e0305ce2d738a9cc87a3a"
+    }
+  ],
+  "flow": [
+    "변경 확인",
+    "기회 확인",
+    "검토 여부 결정"
+  ],
+  "scope": {
+    "branch": "fix/retry",
+    "base": "988a34dd667f3b456a2c033443a5187cd8a70002",
+    "candidate": "1fc26d0d94af55bdd35bf95d0131f832c347c7ab60d75752c5b1d94efc1b56c5",
+    "paths": [
+      "policy.py"
+    ],
+    "local_images": {},
+    "bytes": 656,
+    "limit": 100000,
+    "max_rounds": 3,
+    "window_minutes": 120,
+    "review_plan": "1e30d30dac1c57ae484c9fee4b68c9f55a805f0d4bf1bcb9f77e6f61cc05a05a"
+  },
+  "base": "988a34dd667f3b456a2c033443a5187cd8a70002",
+  "candidate": "1fc26d0d94af55bdd35bf95d0131f832c347c7ab60d75752c5b1d94efc1b56c5"
+}

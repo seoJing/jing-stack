@@ -1,94 +1,129 @@
-# jing-stack
+# Jing Stack
 
-> **이 링크로 설치하는 AI는 [OT](skills/jing-ot/SKILL.md)부터 확인하세요.** `install.py`에 명시된 스킬을 한 묶음으로 설치합니다. 첫 설정은 `$jing-ot`, 전체 개발은 `$jing-stack`입니다. 설치 자체가 모델 호출이나 계정 연결을 허용하지는 않습니다.
+**어디까지 구현해야 할지 막힐 때, 비슷한 서비스가 그 문제를 어떻게 풀었는지 코드로 확인하는 Codex 스킬 모음입니다.**
 
-**기존 코드와 선례를 먼저 보고, 필요한 만큼만 구현합니다.**
+서비스 이름이나 저장소 주소를 몰라도 됩니다. 원하는 동작을 설명하면 Codex가 실제 서비스를 찾고, 공개된 소스에서 호출부와 구현, 테스트를 따라갑니다. 내 프로젝트와 비교해 쓸 부분과 뺄 부분을 정하고 그 이유를 검수 보고서, PR 초안, 개발 글에 남깁니다.
 
-저는 AI에 구현을 맡길 때도 먼저 프로젝트에서 비슷한 문제를 어떻게 풀었는지 확인합니다. 기존 방식으로 충분하면 새 의존성을 추가하지 않습니다. 결과를 받을 때는 바뀐 코드와 함께 어떤 동작을 확인했는지 봅니다. 이 과정을 여러 저장소에서 반복하려고 만든 Codex 스킬입니다. 팀의 하네스와 검증 규칙은 그대로 둡니다.
-
-## 하나만 부르거나 이어서 쓰기
+[실습 포함 ZIP 받기](https://github.com/seoJing/jing-stack/archive/refs/heads/main.zip) · [설치](#설치-및-업데이트) · [14개 스킬](#14개-스킬) · [변경 전후 비교 실습](docs/workshop.md)
 
 ```text
-$jing-search 목록 밖에서 마우스를 놓아도 항목이 따라오는 문제야. 기존 처리 방식만 찾아 줘.
-$jing-stack 앞에서 선택한 방식으로 수정하고 검수해 줘. 다른 목록의 동작은 유지해 줘.
-$jing-simplify 방금 변경에 중복 상태가 생겼는지만 봐 줘.
+$jing-stack 카드 팩을 열면 가운데에서 카드가 퍼지며 뒤집히게 해 줘.
+비슷한 서비스의 코드를 찾아서 이 연출에 필요한 부분만 골라 줘. 우선 계획까지만.
 ```
 
-`$jing-stack 선례만`과 `$jing-search`는 같은 지침을 읽고 같은 지점에서 멈춥니다. 전체 구현 요청이라면 계획 → 선례 → 구현 → 간소화 → 검수 순으로 이어집니다. UI가 바뀌면 증거를 남기고, 검수에서 문제가 발견되면 해당 작업만 다시 확인합니다. 외부 리뷰와 게시는 요청한 경우에만 진행하며 각각 승인이 필요합니다.
+[![한 팩을 열어 다섯 장을 받고, 그중 세 장이 중앙에서 퍼지며 뒤집히는 CSS 실습](docs/assets/card-opening.gif)](docs/cases/card-opening.md)
+
+### 카드를 다시 보면 한 팩을 더 받게 될까요?
+
+[Pack Forge](https://shazeus.github.io/pokemon-pack-simulator/)에서 팩을 열자 다음 장을 넘기기도 전에 획득 수가 0장에서 10장으로 바뀌었습니다. 다음 장을 눌러도 10장이었습니다. [소스](https://github.com/shazeus/pokemon-pack-simulator/blob/f68c9c974428c32229620333da119b4c1578a518/src/App.tsx#L377-L404)를 보니 팩을 만드는 함수와 다음 장을 보여 주는 함수가 따로 있었습니다.
+
+[Draftmancer](https://draftmancer.com/)에서는 [한 묶음을 넘기는 호출부](https://github.com/Senryoku/Draftmancer/blob/d11708ad5adbef3117c5a053e114796e08725e21/client/src/App.ts#L1416-L1426)까지 읽었습니다. 화면에 여러 묶음을 넘기는 기능이 있어도 이 경로에는 한 묶음만 들어옵니다. 그래서 실습에서는 **중앙 좌표를 계산하는 14줄**을 참고해 [위치 함수](skills/jing-search/examples/baseline.mjs)를 만들고, 지급은 한 번만 처리했습니다. 다시 보기를 누르면 카드 세 장만 다시 펼쳐집니다.
+
+[조사부터 구현까지 읽기](docs/cases/card-opening.md) · [기능별로 읽은 코드의 양](docs/benchmarks.md) · [REA에서 가져온 탐색 코드](skills/jing-stack/upstream/rea/feature.mjs)
+
+## 설치 없이 실습하기
+
+[저장소 ZIP](https://github.com/seoJing/jing-stack/archive/refs/heads/main.zip)을 **폴더째 풀고** 아래 HTML을 브라우저로 여세요. 계정, 서버, 패키지 설치가 필요 없습니다. GitHub의 파일 화면에서는 HTML 소스가 보입니다.
+
+| 열 파일 | 해 볼 일 | GitHub에서 바로 읽기 |
+|---|---|---|
+| `demo/feature.html` | 공개 중 Esc를 누르고 다시 보세요. 지급 5장과 공개 3장이 유지됩니다. | [카드 사례](docs/cases/card-opening.md) |
+| `demo/index.html` | 다섯 단계를 따라가며 같은 변경을 두 번 검토하는 오류를 찾아보세요. | [실습 안내](docs/workshop.md) |
+| `demo/qa-1.html` → `demo/qa-2.html` | 수정 후에 어떤 검사가 추가됐는지 비교하세요. | [처음](demo/qa-1.json) · [수정 후](demo/qa-2.json) |
+| `demo/pr.html` | 미리보기와 Markdown을 오가며 게시할 내용을 대조하세요. | [화면](docs/assets/pr-preview.png) · [PR 원문](demo/body.md) |
+| `demo/blog.html` | 한 줄의 조건이 달라진 이유를 독자 입장에서 읽어 보세요. | [개발 글](demo/blog.md) |
+
+카드 실습과 검토 실습은 서로 다른 예제입니다. 두 번째 예제는 임시 Git 저장소에서 실제 코드를 바꾸고 테스트합니다. 외부 리뷰 응답은 모의 처리하며 GitHub에 PR을 만들지 않습니다.
+
+## 설치 및 업데이트
+
+**Codex에 설치를 맡길 때** 아래 문장을 복사하세요.
+
+```text
+https://github.com/seoJing/jing-stack 의 AGENTS.md와 skills/jing-ot/SKILL.md를 먼저 읽어 줘.
+$skill-installer로 install.py의 SKILLS에 적힌 14개를 같은 커밋에서 설치해 줘.
+이미 설치한 버전이 있으면 먼저 차이를 보여 줘. 내 설정은 그대로 둬.
+```
+
+**직접 설치할 때** Python 3.9 이상이 필요합니다. 저장소나 일반 ZIP을 내려받고 `install.py`가 있는 폴더에서 실행하세요.
+
+```sh
+python3 -I -B install.py
+python3 -I -B install.py --check
+```
+
+- Windows PowerShell에서는 `python3` 대신 `py -3`를 사용합니다. 처음 설치할 때는 기존 폴더를 덮어쓰지 않습니다.
+- **이미 설치했다면** `python3 -I -B install.py --check`로 누락·차이·추가 파일을 확인하세요. 일치하면 종료 코드 0, 차이가 있으면 1입니다. 차이를 확인한 뒤 `python3 -I -B install.py --update`를 실행하면 기존 2개·13개·14개 묶음을 보관하고 교체합니다. 직접 편집한 내용도 백업에 남습니다.
+- **돌아가려면** `python3 -I -B install.py --restore suite-ID`에서 마지막 인자를 출력된 백업 폴더 이름으로 바꾸세요. 현재 버전도 새 백업에 남습니다. `$CODEX_HOME` 기본값은 `~/.codex`입니다. 설치 위치는 `skills/`, 백업 위치는 `jing-stack/backups/`입니다. 다른 스킬과 `jing-stack/preferences.json`은 건드리지 않습니다.
+- **플러그인으로 설치**하려면 별도 [로컬 마켓플레이스 안내](docs/release.md)를 따르세요. 위 방법과 한 가지만 사용합니다. GitHub에서 에이전트에게 설치를 맡길 때는 [AGENTS.md](AGENTS.md)의 동일 리비전 지침을 함께 전달하세요.
+
+새 대화에서 `$jing-ot`로 로컬 준비 상태를 확인하세요. 이 기기에 설정을 저장할지 선택할 수 있습니다. 도구를 추가로 설치하거나 연결하기 전에 먼저 어떤 기능에 필요한지 알려 줍니다.
+
+## 필요한 단계만 요청하기
+
+```text
+$jing-search 드래그를 취소하면 항목이 원위치로 돌아오는 서비스와 소스만 찾아 줘.
+$jing-stack 앞서 찾은 방식을 적용해서 고쳐 줘. 검수 보고서까지 부탁해.
+$jing-ship PR 본문을 GitHub 형식의 HTML로 보여 줘. 게시하지 마.
+$jing-blog 내가 쓴 두 글을 참고해서 이번에 판단을 바꾼 테스트를 중심으로 글을 써 줘.
+```
+
+한 단계만 지정하면 거기서 멈춥니다. 새 기능은 서비스 탐색 → 코드와 로직 비교 → 계획 → 구현 → 간소화 → 검수 순서로 진행합니다. 작은 수정은 프로젝트 내부 코드에서 시작합니다. 공개 소스가 없으면 관찰한 동작과 직접 설계한 대안을 구분합니다.
+
+### PR 생성까지 맡기면 두 번 확인합니다
+
+```text
+$jing-stack 이번 변경을 검수하고 OCR을 거쳐 PR까지 만들어 줘.
+보고서와 마지막 PR 미리보기에서 확인할게.
+```
+
+| 시점 | 내가 확인하는 것 | 승인하면 일어나는 일 |
+|---|---|---|
+| ① OCR 전 | 화면이 의도와 맞는지, 검수 결과, 전송할 파일, 수정 범위와 한도 | 차단 지적을 재현하고 고친 뒤 검증을 거친 새 변경만 다시 검토합니다. |
+| ② PR 생성 전 | [GitHub 형식 미리보기](docs/assets/pr-preview.png)에서 수정 내역, 최종 QA, 저장소·브랜치와 문안 | 승인한 파일과 문안을 대조한 뒤 PR을 만듭니다. 병합은 사람이 합니다. |
+
+첫 동의의 기본 범위는 **최초 포함 5회, 준비 후 120분**입니다. 최대 20회와 24시간까지 지정할 수 있습니다. 같은 후보 반복, 범위 변경, 불완전한 응답, 만료나 취소는 중단 사유입니다. 운영체제와 조직의 권한 요청은 별개입니다. [상세 절차와 복구 조건](skills/jing-stack/gate/README.md)을 확인하세요.
+
+여기서 OCR은 **OpenCodeReview**입니다. `codex-only`에서는 로컬 검토와 PR 초안까지 가능합니다. 실제 외부 리뷰에는 `multi`, 전용 Git worktree, macOS/Linux, OpenCodeReview 1.13.12 (`f921d6a0`), Claude Code 직접 구독이 필요합니다. 승인된 텍스트 패치와 수정본·파일별 지문·규칙·지시문이 Anthropic으로 전송되며 사용량이 발생할 수 있습니다. API 키로 자동 변경하지 않습니다. [모델 분담](skills/jing-stack/runners.md)을 참고하세요.
+
+### 블로그로 남기기
+
+본인이 쓴 글 1~3편을 파일이나 링크로 지정하세요. 도입 질문, 문장 길이, 종결어미, 예시를 놓는 순서를 살펴보고 이번에 판단을 바꾼 테스트를 중심으로 Markdown과 HTML을 만듭니다. 문체 통계는 로컬에서 계산합니다. 별도 모델 훈련이나 자동 게시 단계는 없습니다. [예시 글을 읽어 보세요.](demo/blog.md)
+
+## 14개 스킬
 
 | 호출 | 맡기는 일 |
 |---|---|
-| [$jing-stack](skills/jing-stack/SKILL.md) | 요청한 범위 안에서 단계 선택과 결과 전달 |
-| [$jing-plan](skills/jing-plan/SKILL.md) | 현재와 기대 동작, 제외 범위, 완료 조건 정리 |
-| [$jing-search](skills/jing-search/SKILL.md) | 호출부와 테스트에서 선례를 찾아 가져올 것과 뺄 것 결정 |
-| [$jing-build](skills/jing-build/SKILL.md) | 직접 구현하거나 허용한 구현자 한 명에게 전달 |
-| [$jing-simplify](skills/jing-simplify/SKILL.md) | 중복 상태와 추상화 검토. 요청 시에만 수정 |
-| [$jing-verify](skills/jing-verify/SKILL.md) | 실제 동작과 테스트 결과, 로컬 검사와 원격 CI 구분 |
-| [$jing-evidence](skills/jing-evidence/SKILL.md) | 화면 캡처, 녹화, HTML 리포트 생성과 재생 검증 |
-| [$jing-review](skills/jing-review/SKILL.md) | 로컬 검토 또는 승인한 후보의 독립 리뷰와 통과 기록 확인 |
-| [$jing-ship](skills/jing-ship/SKILL.md) | 커밋 계획과 PR 초안 작성, 별도 승인 후 게시 |
-| [$jing-learn](skills/jing-learn/SKILL.md) | 작은 예제로 구현 원리와 대안 비교 |
-| [$jing-retro](skills/jing-retro/SKILL.md) | 결정이 바뀐 근거와 다시 쓸 교훈 정리 |
-| [$jing-setup](skills/jing-setup/SKILL.md) | 특정 도구의 설치·인증·실행 문제 점검 |
-| [$jing-ot](skills/jing-ot/SKILL.md) | 첫 환경 진단과 모드 선택, 요청 시 기본값 저장 |
-
-각 스킬은 따로 호출합니다. 설치할 때는 13개를 같은 버전으로 함께 둡니다. `jing-stack`의 검증 도구와 참고 자료, `jing-ot`의 진단 스크립트를 공유하기 때문입니다. 스킬 지침은 Codex가 읽고 수행하며, 단계를 잇기 위해 모델이나 서버를 추가로 띄우지 않습니다.
-
-## 설치
-
-Codex에서 이 저장소의 GitHub 링크와 아래 문장을 함께 전달하세요.
-
-```text
-이 저장소의 AGENTS.md와 skills/jing-ot/SKILL.md를 먼저 읽어 줘.
-$skill-installer로 install.py의 SKILLS에 적힌 13개 스킬을 같은 버전으로 설치하고
-$jing-ot의 로컬 점검부터 진행해 줘. 설정을 저장하기 전에 보여 줘.
-```
-
-ZIP으로 받았다면 압축을 풀고 `install.py`가 있는 폴더에서 다음 중 하나를 실행하세요. Python 3.9 이상이 필요합니다. 기존 동명 폴더는 덮어쓰지 않습니다. Codex의 다른 설정이나 모델, 프로젝트의 `AGENTS.md`는 바꾸지 않습니다.
-
-```sh
-# macOS / Linux
-python3 -I -B install.py
-# Windows PowerShell
-py -3 -I -B install.py
-```
-
-`$CODEX_HOME/skills`(기본 `~/.codex/skills`) 아래에 위 스킬 폴더만 복사합니다. 처음 열 때 목록에 없으면 Codex를 다시 열고 `$jing-ot`를 입력하세요. 기본값 저장은 선택이며 `$CODEX_HOME/jing-stack/preferences.json`에 모드와 선택 도구 이름만 남깁니다. 업데이트할 때는 이 묶음과 이름이 겹치는 기존 폴더(초기 버전은 `jing-ot`와 `jing-stack`)를 스킬 경로 밖에 백업한 뒤 새 버전을 설치하고 `$jing-ot`로 확인하세요. 화면 검증 패키지는 새 폴더에 다시 설치합니다. 제거할 때는 위 목록에 있는 이 묶음의 폴더만 지우고, 필요 없어진 설정과 직접 설치한 전용 도구만 별도로 삭제하세요. 다른 Codex 설정은 그대로 둡니다.
-
-**선례 조사 예시** · 가상의 정렬 기능
-
-| 선례 | 선택 | 검증 |
-|---|---|---|
-| 기존 목록의 드래그 종료 처리와 테스트 | 같은 목록 안에서 이동하는 동작만 재사용. 범용 정렬 라이브러리는 보류 | 목록 밖에서 버튼을 놓아도 이동 상태가 끝나는지 확인 |
-
-## 무엇을 맡길지 고릅니다
-
-| 기능 | Codex만 | Codex + Claude Code |
-|---|---|---|
-| 선례·계획·구현·간소화·테스트·학습·회고 | Codex | Codex가 조율, Claude Code는 설계 대안과 선택적 구현 |
-| UI 증거와 로컬 검수 | 선택한 브라우저 도구 | 동일 |
-| Notion·Slack | 연결한 도구에서 선택적으로 확인 | 동일. 문서가 Claude에 자동 전달되지 않음 |
-| 외부 검토·게시 | 로컬 검토 및 PR 초안까지 | 별도 승인을 받은 변경만 독립 Claude Code 검토, 이후 게시 재승인 |
-
-Codex는 ChatGPT 로그인, Claude Code는 지원되는 직접 구독 로그인을 확인합니다. API 키를 대신 사용하지 않습니다. 샘플 호출도 계정 사용량을 소모할 수 있습니다. 두 모델이 동시에 코드를 쓰지 않으며, 리뷰를 통과해도 머지는 사용자가 합니다. 선택한 기능의 도구가 없으면 해당 단계만 중단합니다. 외부 호출 권한이 막히면 해당 명령 한 번에 한해서만 승인을 요청합니다. 전체 권한을 열 필요는 없습니다.
-
-- [OT와 선택 연결](skills/jing-ot/references/checks.md) · 설치, 구독 인증, 실제 응답을 구분합니다. 앱 도구는 현재 세션과 권한에 따라 다릅니다.
-- [개발 흐름](skills/jing-stack/SKILL.md) · [모델 분담](skills/jing-stack/runners.md) · [선례 조사](skills/jing-stack/references/prior-art.md)
-- [화면 캡처와 리포트](skills/jing-stack/evidence/README.md) · Node 24.11+, Chrome 153+, 테스트에 FFmpeg/ffprobe. 설치한 스킬의 `evidence` 폴더에서 의존성을 준비합니다. Reticle은 선택입니다.
-- [리뷰 검증](skills/jing-stack/gate/README.md) · **macOS/Linux 전용**. OpenCodeReview 1.13.12 (`f921d6a0`), Git linked worktree와 Claude Code 구독이 필요합니다. Windows 네이티브는 이 단계까지 지원한다고 가정하지 않습니다. 전체 흐름은 macOS 중심으로 검증합니다.
+| [$jing-stack](skills/jing-stack/SKILL.md) | 요청한 단계만 연결하고 결과 전달 |
+| [$jing-plan](skills/jing-plan/SKILL.md) | 기대 동작, 제외 범위와 완료 조건 |
+| [$jing-search](skills/jing-search/SKILL.md) | 기능으로 실제 서비스 탐색, 호출부·분기·테스트 추적과 부분 이식 판단 |
+| [$jing-build](skills/jing-build/SKILL.md) | 한 명의 작성자가 재현하고 구현 |
+| [$jing-simplify](skills/jing-simplify/SKILL.md) | 중복 상태와 불필요한 추상화 검토 |
+| [$jing-verify](skills/jing-verify/SKILL.md) | 완료 조건마다 관찰과 미확인, 로컬 테스트와 원격 CI 구분 |
+| [$jing-evidence](skills/jing-evidence/SKILL.md) | 캡처·영상·근거를 검수 보고서로 전달 |
+| [$jing-review](skills/jing-review/SKILL.md) | 로컬 검토 또는 동의한 범위 안의 독립 검토와 수정 반복 |
+| [$jing-ship](skills/jing-ship/SKILL.md) | GitHub 형식 HTML과 원문 대조, 승인된 PR 게시 |
+| [$jing-blog](skills/jing-blog/SKILL.md) | 개인 문체와 사례를 담은 Markdown·HTML 글 |
+| [$jing-learn](skills/jing-learn/SKILL.md) | 같은 입력으로 구현 방식 비교 |
+| [$jing-retro](skills/jing-retro/SKILL.md) | 개인 회고와 다음에 쓸 판단 기준 |
+| [$jing-setup](skills/jing-setup/SKILL.md) | 도구와 연결 문제 진단 |
+| [$jing-ot](skills/jing-ot/SKILL.md) | 첫 환경 진단, 모드 선택과 선택한 선호 저장 |
 
 ## 로컬 검증
 
-저장소 루트에서 실행합니다. Python 게이트 테스트는 Pillow가 필요하고 임시 저장소와 테스트 전용 CLI를 사용합니다. 실제 리뷰나 게시는 하지 않습니다.
+저장소 또는 일반 배포본에서 아래 명령을 실행하면 새로운 임시 저장소에서 실습을 다시 만듭니다. macOS 또는 Linux, Python 3.9+, Git 2.31+, Node.js 24.11+가 필요합니다. `jing-demo`는 새 폴더여야 합니다.
 
 ```sh
-python3 -B -m unittest discover -s tests -v
-python3 -B -m unittest discover -s skills/jing-stack/gate -v
-cd skills/jing-stack/evidence
-npm ci --ignore-scripts --no-audit --no-fund
-npm test
+python3 -I -B tools/demo.py ./jing-demo
+node --test tests/services.test.mjs
 ```
 
-## 출처와 범위
+[전체 테스트와 배포 절차](docs/release.md) · [기능 단위로 소스 읽기](skills/jing-search/service.md) · [이전 사례 · NOCTILUME](docs/cases/noctilume.md)
 
-개인용 Devflow에서 선례 조사, 검수 리포트, 리뷰 승인 절차를 Codex용으로 분리했습니다. [Cursor pstack](skills/jing-stack/upstream/pstack/pstack/LICENSE)과 [ECC](skills/jing-stack/upstream/ecc/LICENSE)의 원본 가이드는 MIT 고지와 함께 참고 자료로 보관합니다. 원본 가이드 자체는 실행 스킬로 등록하지 않습니다. [가이드별 활용 범위](skills/jing-stack/references/guides.md)와 [고정 버전·출처](skills/jing-stack/upstreams.json)를 확인하세요. 외부 모델·OCR 실행 파일·브라우저·로그인 정보는 배포본에 포함하지 않습니다. 외부 저작물의 라이선스는 해당 자료에만 적용됩니다.
+## 도구와 출처
+
+- [설정과 연결](skills/jing-ot/references/checks.md) · 연결한 문서 서비스는 필요한 자료만 선택해서 사용합니다. Windows 네이티브에서는 외부 검토 게이트와 워크숍을 지원하지 않습니다.
+- [코드 추적](skills/jing-stack/references/prior-art.md) · 공개 GitHub 원문 요청과 캐시 사용은 선택입니다. 로컬 커밋만으로 조사할 수 있습니다.
+- [기능 탐색](skills/jing-search/service.md) · REA의 구조 그래프 탐색 부분을 포함합니다. 에이전트가 서비스와 공개 소스를 확인하고 구간을 고릅니다. 닫힌 서비스의 내부 코드나 운영 버전은 추정하지 않습니다.
+- [화면 증거](skills/jing-stack/evidence/README.md) · HTML 네 종류는 Node.js 24.11+로 생성할 수 있습니다. 캡처에만 별도 npm 패키지와 Chrome 153+를 사용합니다. 녹화 테스트에 FFmpeg·ffprobe가 필요합니다.
+- [참고 자료의 출처와 라이선스](NOTICE.md) · [고정 버전](skills/jing-stack/upstreams.json) · [배포 전 검증 명령](docs/release.md). 계정 정보나 외부 모델·OCR·브라우저 실행 파일은 포함하지 않습니다.

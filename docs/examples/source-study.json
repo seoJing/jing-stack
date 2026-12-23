@@ -1,0 +1,112 @@
+{
+  "question": "리뷰에서 문제가 발견될 때마다 개발자가 같은 승인을 다시 해야 할까?",
+  "local": "처음에는 변경 지문이 조금만 달라져도 사람이 다시 승인해야 했다. 의도와 대상이 유지되는 수정만 한 번의 동의로 다룬다.",
+  "sources": [
+    {
+      "repo": "pre-commit/pre-commit",
+      "revision": "aa48766b888990e7b118d12cf757109d96e65a7e",
+      "license": "LICENSE",
+      "observed": "pre-commit은 훅의 종료 코드가 0이어도 실행 전후 파일이 달라지면 실패로 처리한다.",
+      "take": "외부 검토 전후의 변경 지문, 규칙과 보고서를 대조한다.",
+      "leave": "프로젝트 훅의 설치와 실행 환경 관리는 가져오지 않는다.",
+      "revisit": "리뷰어가 직접 파일을 수정하는 흐름이 필요해지면 작업 폴더 격리를 다시 검토한다.",
+      "probe": "리뷰 도중 작업 파일이 바뀌면 통과 기록이 생기지 않아야 한다.",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "pre_commit/commands/run.py",
+          "start": 294,
+          "end": 302,
+          "match": "_run_single_hook("
+        },
+        {
+          "role": "implementation",
+          "path": "pre_commit/commands/run.py",
+          "start": 202,
+          "end": 213,
+          "match": "diff_before != diff_after"
+        },
+        {
+          "role": "test",
+          "path": "tests/commands/run_test.py",
+          "start": 184,
+          "end": 210,
+          "match": "test_hook_that_modifies_but_returns_zero"
+        }
+      ]
+    },
+    {
+      "repo": "sindresorhus/p-retry",
+      "revision": "043395ab00c4c902ee5e0305ce2d738a9cc87a3a",
+      "license": "license",
+      "observed": "p-retry는 재시도 가능 여부와 남은 기회, 시간을 따로 확인한다. 중단 신호는 다시 시도하지 않는다.",
+      "take": "검토가 끝나고 차단 지적이 나온 경우에만 수정한 후보를 다시 보낸다.",
+      "leave": "시간이 지나면 같은 요청을 자동 재전송하는 기능은 제외한다.",
+      "revisit": "제공자가 중복 호출 방지와 요청별 상태 조회를 지원하면 전송 실패 복구를 검토한다.",
+      "probe": "불완전한 응답과 같은 패치는 다시 보내지 않고 횟수나 시간이 소진되면 중단한다.",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "index.js",
+          "start": 189,
+          "end": 211,
+          "match": "await onAttemptFailure("
+        },
+        {
+          "role": "implementation",
+          "path": "index.js",
+          "start": 92,
+          "end": 117,
+          "match": "options.shouldRetry(context)"
+        },
+        {
+          "role": "test",
+          "path": "test.js",
+          "start": 250,
+          "end": 270,
+          "match": "shouldRetry controls retry behavior"
+        }
+      ]
+    },
+    {
+      "repo": "cli/cli",
+      "revision": "c20a4a2ae9751ca3224189c5247de241c62e9202",
+      "license": "LICENSE",
+      "observed": "GitHub CLI는 본문 파일을 읽어 제출 값에 넣는다. 브라우저 미리보기로 분기하기 전에도 푸시 처리 경로를 거친다.",
+      "take": "미리 본 Markdown 파일의 원본 바이트와 제목, 저장소, 브랜치, 커밋 메시지를 두 번째 승인에 묶는다.",
+      "leave": "미리보기에서 원격 브랜치와 PR을 생성하지 않는다.",
+      "revisit": "서버 렌더링과 완전히 같은 결과가 필요할 때만 네트워크 미리보기를 별도로 검토한다.",
+      "probe": "로컬 HTML을 열어도 요청이 없어야 하며, 본문 한 글자를 바꾸면 기존 승인 값으로 검사할 수 없어야 한다.",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "pkg/cmd/pr/create/create.go",
+          "start": 553,
+          "end": 576,
+          "match": "handlePush("
+        },
+        {
+          "role": "implementation",
+          "path": "pkg/cmd/pr/create/create.go",
+          "start": 296,
+          "end": 304,
+          "match": "opts.Body = string(b)"
+        },
+        {
+          "role": "implementation",
+          "path": "pkg/cmd/pr/create/create.go",
+          "start": 973,
+          "end": 1004,
+          "match": "api.CreatePullRequest("
+        },
+        {
+          "role": "test",
+          "path": "pkg/cmd/pr/create/create_test.go",
+          "start": 386,
+          "end": 410,
+          "match": "dry-run-nontty-with-default-base"
+        }
+      ]
+    }
+  ]
+}

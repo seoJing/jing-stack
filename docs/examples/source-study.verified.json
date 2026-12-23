@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "question": "리뷰에서 문제가 발견될 때마다 개발자가 같은 승인을 다시 해야 할까?",
+  "local": "처음에는 변경 지문이 조금만 달라져도 사람이 다시 승인해야 했다. 의도와 대상이 유지되는 수정만 한 번의 동의로 다룬다.",
+  "sources": [
+    {
+      "observed": "pre-commit은 훅의 종료 코드가 0이어도 실행 전후 파일이 달라지면 실패로 처리한다.",
+      "take": "외부 검토 전후의 변경 지문, 규칙과 보고서를 대조한다.",
+      "leave": "프로젝트 훅의 설치와 실행 환경 관리는 가져오지 않는다.",
+      "revisit": "리뷰어가 직접 파일을 수정하는 흐름이 필요해지면 작업 폴더 격리를 다시 검토한다.",
+      "probe": "리뷰 도중 작업 파일이 바뀌면 통과 기록이 생기지 않아야 한다.",
+      "repo": "pre-commit/pre-commit",
+      "revision": "aa48766b888990e7b118d12cf757109d96e65a7e",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "pre_commit/commands/run.py",
+          "start": 294,
+          "end": 302,
+          "sha256": "d5de69f18ee91d71fb95140f77a213a21419a91dcc09f5d96359e4568dd59fe9"
+        },
+        {
+          "role": "implementation",
+          "path": "pre_commit/commands/run.py",
+          "start": 202,
+          "end": 213,
+          "sha256": "4d27caacf9192ba5d0315f6106b9d802c33c0e91cf125401f0df43148be572c8"
+        },
+        {
+          "role": "test",
+          "path": "tests/commands/run_test.py",
+          "start": 184,
+          "end": 210,
+          "sha256": "bb0ca28be735c4b572568a76b1088a413282521f7b78b19a38c56f11b4f5fa48"
+        }
+      ],
+      "license": "LICENSE",
+      "licenseSha256": "ea2ca27cba7cc35822d95a46d59bcd3cc88e196592e6390d1949a359ffc990e8"
+    },
+    {
+      "observed": "p-retry는 재시도 가능 여부와 남은 기회, 시간을 따로 확인한다. 중단 신호는 다시 시도하지 않는다.",
+      "take": "검토가 끝나고 차단 지적이 나온 경우에만 수정한 후보를 다시 보낸다.",
+      "leave": "시간이 지나면 같은 요청을 자동 재전송하는 기능은 제외한다.",
+      "revisit": "제공자가 중복 호출 방지와 요청별 상태 조회를 지원하면 전송 실패 복구를 검토한다.",
+      "probe": "불완전한 응답과 같은 패치는 다시 보내지 않고 횟수나 시간이 소진되면 중단한다.",
+      "repo": "sindresorhus/p-retry",
+      "revision": "043395ab00c4c902ee5e0305ce2d738a9cc87a3a",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "index.js",
+          "start": 189,
+          "end": 211,
+          "sha256": "1e0350802539ccd5fd7e4006eb548011f0509444cb145a4ebd95397f280563a7"
+        },
+        {
+          "role": "implementation",
+          "path": "index.js",
+          "start": 92,
+          "end": 117,
+          "sha256": "9e1eedc5757f65d6005b220115884c7d9dd1492a2e4145a0763ccca5ee15e8b2"
+        },
+        {
+          "role": "test",
+          "path": "test.js",
+          "start": 250,
+          "end": 270,
+          "sha256": "50f1db0f004f8b5d136b0f058551fd91be1cf28f39f012f66126aa74204be30d"
+        }
+      ],
+      "license": "license",
+      "licenseSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "observed": "GitHub CLI는 본문 파일을 읽어 제출 값에 넣는다. 브라우저 미리보기로 분기하기 전에도 푸시 처리 경로를 거친다.",
+      "take": "미리 본 Markdown 파일의 원본 바이트와 제목, 저장소, 브랜치, 커밋 메시지를 두 번째 승인에 묶는다.",
+      "leave": "미리보기에서 원격 브랜치와 PR을 생성하지 않는다.",
+      "revisit": "서버 렌더링과 완전히 같은 결과가 필요할 때만 네트워크 미리보기를 별도로 검토한다.",
+      "probe": "로컬 HTML을 열어도 요청이 없어야 하며, 본문 한 글자를 바꾸면 기존 승인 값으로 검사할 수 없어야 한다.",
+      "repo": "cli/cli",
+      "revision": "c20a4a2ae9751ca3224189c5247de241c62e9202",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "pkg/cmd/pr/create/create.go",
+          "start": 553,
+          "end": 576,
+          "sha256": "cc182e5cdaf5009f28bd23948c377cc2526cee81adc6fdf22e4869a4bf619b94"
+        },
+        {
+          "role": "implementation",
+          "path": "pkg/cmd/pr/create/create.go",
+          "start": 296,
+          "end": 304,
+          "sha256": "93553d6ffb3ca89bb77a276b43d7c4ef65061e6be5fdde972773b07126ee4bf3"
+        },
+        {
+          "role": "implementation",
+          "path": "pkg/cmd/pr/create/create.go",
+          "start": 973,
+          "end": 1004,
+          "sha256": "645cfc89c20df5ec719b5550fb8b9fb288e867cbfb7f00d5affc8de5051f5ac9"
+        },
+        {
+          "role": "test",
+          "path": "pkg/cmd/pr/create/create_test.go",
+          "start": 386,
+          "end": 410,
+          "sha256": "6364513f577787c096411352e15baa9d4fa6ec26950a6eab4d43570f022dfd59"
+        }
+      ],
+      "license": "LICENSE",
+      "licenseSha256": "6da4adc42392c8485e40b4251c7e332fc3352df1947c9ffade71dd60b14a7a4f"
+    }
+  ]
+}

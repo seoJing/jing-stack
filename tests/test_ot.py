@@ -43,6 +43,8 @@ class Orientation(unittest.TestCase):
              patch('shutil.which', return_value=None), patch('subprocess.run') as run:
             result = ot.inspect(Path(tmp))
             self.assertIsNone(result['preferences'])
+            self.assertEqual(result['suite']['version'],(SCRIPT.parents[2]/'jing-stack/version.txt').read_text().strip())
+            self.assertEqual(result['suite']['resources'],dict(trace=True,service=True,voice=True,reports=True,review=True))
             self.assertEqual(result['codex']['cli'], 'not-found')
             self.assertEqual(result['notion'], 'unknown')
             self.assertEqual(result['slack'], 'unknown')

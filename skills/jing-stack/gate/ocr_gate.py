@@ -4,6 +4,8 @@ import argparse
 from collections import Counter
 from dataclasses import dataclass
 import hashlib
+from html.parser import HTMLParser
+import time
 import json
 import os
 from pathlib import Path
@@ -346,7 +348,7 @@ def validate_review_coverage(output, candidate):
          + '; '.join(issues) + '.')
 
 
-def claude_review(wt, candidate):
+def claude_review(wt, candidate, before_send=None):
     payload = candidate.checked_payload()
     coverage = candidate.coverage
     paths = {item['path'] for item in coverage}
@@ -382,6 +384,8 @@ def claude_review(wt, candidate):
                 'findings': {'type': 'array', 'items': object_of({
                     'path': text, 'line': {'type': 'integer'}, 'severity': {'enum': sorted(SEVERITIES)},
                     'category': {'enum': sorted(CATEGORIES)}, 'detail': text})}})
+            if before_send:
+                before_send()
             run = command((claude, '--restricted', '--strict-mcp-config', '--plugin-dir', str(plugin),
                            '--tools', 'Read', '--allowedTools', 'Read', '--permission-mode', 'plan',
                            '--permission-prompts', 'none', '--no-session-persistence', '--no-chrome',
@@ -412,7 +416,7 @@ def claude_review(wt, candidate):
         for note in advisory:
             print('ADVISORY: ' + note, file=sys.stderr)
         if blocking:
-            raise Blocked('Claude Code reported blocking findings:\n  ' + '\n  '.join(blocking))
+            raise FixRequired('Claude Code reported blocking findings:\n  ' + '\n  '.join(blocking))
     except (AttributeError, ValueError, TypeError, KeyError, IndexError) as exc:
         raise Blocked('Unreadable or unknown Claude Code delegation output.') from exc
 
@@ -432,6 +436,7 @@ def review(wt, approved_fingerprint=None):
         need(sys.stdin.isatty() and sys.stdout.isatty(), 'Approval required: use an interactive terminal or an explicitly chat-approved fingerprint.')
     candidate = wt.candidate()
     ignored = wt.ignored()
+    screen_for_secrets(candidate)
     if approved_fingerprint is None:
         challenge = 'APPROVE ' + candidate.fingerprint
         print(f'Base: {candidate.base}\nCandidate: {candidate.fingerprint}\n'
@@ -465,24 +470,221 @@ def record(candidate):
     return data
 
 
+
+class FixRequired(Blocked):
+    """Only complete reviews with actionable findings may continue under the grant."""
+
+
+def save_json(path, data):
+    fd, tmp = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as stream:
+            json.dump(data, stream, sort_keys=True)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, path)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
+
+def describe(candidate):
+    return {'branch': candidate.branch.decode().removeprefix('refs/heads/'),
+            'base': candidate.base, 'candidate': candidate.fingerprint,
+            'paths': [f['path'] for f in candidate.coverage], 'local_images': candidate.assets,
+            'bytes': len(candidate.checked_payload()), 'limit': 100_000}
+
+
+def review_plan(candidate, rounds, minutes):
+    need(1 <= rounds <= 20 and 1 <= minutes <= 1440, 'Choose 1–20 total rounds and 1–1440 minutes.')
+    data = describe(candidate)
+    # Match the ordered values rendered by evidence/study.mjs. No absolute paths or patch text.
+    fields = [data['branch'], data['paths'], list(data['local_images']), data['bytes'], data['limit'], rounds, minutes]
+    encoded = json.dumps(fields, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    return {**data, 'max_rounds': rounds, 'window_minutes': minutes,
+            'review_plan': hashlib.sha256(encoded).hexdigest()}
+
+
+class ReportTags(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+
+    def handle_starttag(self, tag, attrs):
+        info = dict(attrs)
+        if tag == 'meta' and info.get('name') in ('jing-base', 'jing-candidate', 'jing-checks', 'jing-plan'):
+            self.tags.append((info['name'], info.get('content')))
+
+
+def report_id(path, candidate, wt, plan):
+    need(path and path.is_file() and not path.is_symlink()
+         and not path.resolve().is_relative_to(wt.root), 'Use a local QA HTML file outside the worktree.')
+    need(path.stat().st_size <= 128 * 1024 * 1024, 'QA report exceeds 128 MiB.')
+    h = hashlib.sha256()
+    tags = ReportTags()
+    with path.open('rb') as src:
+        header = src.read(8192)
+        tags.feed(header.decode('utf-8', errors='replace'))
+        need(len(tags.tags) == 4 and dict(tags.tags) == {
+            'jing-base': candidate.base, 'jing-candidate': candidate.fingerprint, 'jing-checks': 'ready',
+            'jing-plan': plan},
+            'Complete required checks and regenerate the QA report for this candidate, review plan and budget.')
+        h.update(header)
+        for block in iter(lambda: src.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+
+def scope_key(wt, candidate):
+    # Keep path, operation, modes, base bytes, tools and rules fixed. Only new text may vary.
+    raw = nul(candidate.raw)
+    shape = []
+    for header, name in zip(raw[::2], raw[1::2]):
+        old_mode, mode, old_oid, _, operation = header.split()
+        shape.extend((old_mode, mode, old_oid, operation, name))
+    tools = []
+    for name in ('ocr', 'claude'):
+        path = shutil.which(name)
+        need(path, 'Missing review tool: ' + name)
+        exe = Path(path).resolve()
+        info = exe.stat()
+        tools.append(os.fsencode(str(exe)) + f':{info.st_dev}:{info.st_ino}:{info.st_size}:{info.st_mtime_ns}'.encode())
+    return digest(b'jing-review-scope-1', wt.key.encode(), candidate.branch, candidate.base.encode(),
+                  candidate.instructions, json.dumps(candidate.rules, sort_keys=True).encode(),
+                  json.dumps(candidate.assets, sort_keys=True).encode(), *tools, *shape)
+
+
+def screen_for_secrets(candidate):
+    # High-confidence local stop, not a replacement for reading the entire outbound patch.
+    suspect = re.compile(rb'-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|'
+                         rb'(?<![A-Za-z0-9_])(?:gh[pousr]_|github_pat_|sk-(?:ant-|proj-)?)[A-Za-z0-9_-]{24,}|'
+                         rb'(?:AKIA|ASIA)[0-9A-Z]{16}\b|'
+                         rb'(?i:\b(?:authorization\s*:\s*bearer|(?:api[_-]?key|access[_-]?token|password|secret)\s*[:=])\s*'
+                         rb'["\x27]?[a-z0-9+/_.=-]{12,})')
+    private = re.compile(r'(^|/)(\.env(\..*)?|\.npmrc|\.netrc|id_rsa|id_ed25519|[^/]*\.(?:pem|key|p12))$', re.I)
+    need(not any(private.search(f['path']) for f in candidate.coverage)
+         and not suspect.search(candidate.review_patch)
+         and not suspect.search(json.dumps(candidate.rules, ensure_ascii=False).encode())
+         and not suspect.search(candidate.instructions),
+         'Possible credential in review input. Inspect locally. No review sent.')
+
+
+def prepare_cycle(wt, path, args):
+    candidate = wt.candidate()
+    screen_for_secrets(candidate)
+    data = review_plan(candidate, args.rounds, args.minutes)
+    report = report_id(args.report, candidate, wt, data['review_plan'])
+    grant = {'key': scope_key(wt, candidate), 'first': candidate.fingerprint,
+             'report': report, 'nonce': os.urandom(16).hex(),
+             'expires': int(time.time()) + args.minutes * 60, 'rounds': args.rounds, 'minutes': args.minutes}
+    scope = digest(json.dumps(grant, sort_keys=True).encode())
+    need(wt.candidate() == candidate, 'Candidate changed while preparing the report.')
+    save_json(path, {**grant, 'scope': scope, 'state': 'prepared', 'attempts': []})
+    print(json.dumps({**data, 'scope': scope, 'expires': grant['expires'],
+                      'report_sha256': report, 'provider': 'Anthropic via Claude Code subscription',
+                      'sends': ['text patches for listed paths including repairs', 'file fingerprints',
+                                'resolved OCR rules', 'review instructions'],
+                      'state': 'prepared'}, ensure_ascii=False))
+
+
+def load_cycle(path, scope):
+    need(path.is_file() and not path.is_symlink(), 'No review cycle for this worktree.')
+    state = strict_json(path.read_bytes())
+    need(isinstance(state, dict) and scope and scope == state.get('scope'),
+         'Use the scope from the approved QA report.')
+    grant = {key: state.get(key) for key in ('key', 'first', 'report', 'nonce', 'expires', 'rounds', 'minutes')}
+    need(scope == digest(json.dumps(grant, sort_keys=True).encode()), 'Review scope is invalid or expired.')
+    return state
+
+
+def run_cycle(wt, path, receipt, args):
+    first = args.mode == 'review'
+    state = load_cycle(path, args.approved_scope if first else args.scope)
+    expected = 'prepared' if first else 'needs-fixes'
+    need(state['state'] == expected, 'This review cycle cannot be started or resumed in its current state.')
+    need(time.time() < state['expires'], 'Review scope expired.')
+    attempts = state['attempts']
+    need(len(attempts) < state['rounds'], 'Review round limit reached.')
+    candidate = wt.candidate()
+    ignored = wt.ignored()
+    candidate.checked_payload()
+    need(scope_key(wt, candidate) == state['key'],
+         'Scope changed: check branch, base, paths, operations, assets, rules, instructions and tools.')
+    screen_for_secrets(candidate)
+    fp = candidate.fingerprint
+    need(not any(entry['candidate'] == fp for entry in attempts),
+         'Already reviewed this patch. Fix a confirmed issue and retest before retrying.')
+    plan = review_plan(candidate, state['rounds'], state['minutes'])['review_plan']
+    report = report_id(args.report, candidate, wt, plan)
+    if first:
+        need(fp == state['first'] and report == state['report'],
+             'The first patch or the QA report changed after preparation.')
+    def before_send():
+        need(wt.candidate() == candidate and wt.ignored() == ignored and scope_key(wt, candidate) == state['key']
+             and report_id(args.report, candidate, wt, plan) == report and time.time() < state['expires'],
+             'Review input changed or expired before transmission.')
+    attempts.append({'candidate': fp, 'report': report})
+    # Consume the turn before calling the provider. Ambiguous failures never auto-retry.
+    receipt.unlink(missing_ok=True)
+    state['state'] = 'running'
+    save_json(path, state)
+    try:
+        outcome = None
+        try:
+            claude_review(wt, candidate, before_send)
+        except FixRequired as exc:
+            outcome = exc
+        need(wt.candidate() == candidate and wt.ignored() == ignored
+             and scope_key(wt, candidate) == state['key'] and report_id(args.report, candidate, wt, plan) == report,
+             'Inputs changed during the review. No receipt issued.')
+        if outcome is not None:
+            if len(attempts) >= state['rounds'] or time.time() >= state['expires']:
+                raise Blocked(str(outcome) + '\nReview round or time limit reached.')
+            state['state'] = 'needs-fixes'
+            print(f'NEEDS_FIXES round={len(attempts)}/{state["rounds"]} candidate={fp}\n{outcome}', file=sys.stderr)
+            return 2
+        state['state'] = 'passed'
+    finally:
+        if state['state'] == 'running':
+            state['state'] = 'stopped'
+        save_json(path, state)
+    save_json(receipt, record(candidate))
+    print(f'PASS {fp} base={candidate.base} rounds={len(attempts)}')
+    return 0
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     modes = cli.add_subparsers(dest='mode', required=True)
     fingerprint = modes.add_parser('fingerprint', help='inspect staged candidate identity')
     preflight = modes.add_parser('preflight', help='measure the exact Claude Code input locally without review')
     review_parser = modes.add_parser('review', help='authorize and run the pinned OCR review')
-    review_parser.add_argument('--approved-fingerprint', metavar='SHA256',
-                               help='exact fingerprint already approved for OCR by the human in chat')
+    preflight.add_argument('--json', action='store_true', help='local metadata for the QA renderer')
+    prepare = modes.add_parser('prepare', help='bind a local QA report to a bounded repair cycle')
+    prepare.add_argument('--report', required=True, type=Path)
+    for budget in (preflight, prepare):
+        budget.add_argument('--rounds', type=int, default=5)
+        budget.add_argument('--minutes', type=int, default=120)
+    retry = modes.add_parser('retry', help='review a tested fix after a complete blocking review')
+    retry.add_argument('--scope', required=True)
+    retry.add_argument('--report', required=True, type=Path)
+    cancel = modes.add_parser('cancel', help='close an uncompleted cycle')
+    cancel.add_argument('--scope', required=True)
+    review_parser.add_argument('--report', type=Path)
+    approval = review_parser.add_mutually_exclusive_group()
+    approval.add_argument('--approved-scope', help='scope from prepare, explicitly authorized in chat')
+    approval.add_argument('--approved-fingerprint', metavar='SHA256',
+                          help='exact fingerprint already approved for OCR by the human in chat')
     verify = modes.add_parser('verify', help='check an existing approval and review')
+    verify.add_argument('--json', action='store_true', help='verified identity for the publication preview')
     verify.add_argument('--push', metavar='FULL_COMMIT_OID', help='verify an exact post-commit HEAD')
-    for parser in (fingerprint, preflight, review_parser, verify):
+    for parser in (fingerprint, preflight, review_parser, verify, prepare, retry):
         parser.add_argument('--image', action='append', default=[], metavar='PATH=SHA256',
                             help='explicit new PNG/WebP to verify locally, never send to review')
     args = cli.parse_args()
     pushing = args.mode == 'verify' and args.push is not None
     try:
         images = {}
-        for entry in args.image:
+        for entry in getattr(args, 'image', []):
             name, _, sha256 = entry.rpartition('=')
             need(name and name not in images and re.fullmatch(r'[a-f0-9]{64}', sha256),
                  'Specify each image once as PATH=SHA256.')
@@ -493,6 +695,9 @@ def main():
             ignored = wt.ignored()
             size = len(candidate.checked_payload())
             need(wt.candidate() == candidate and wt.ignored() == ignored, 'Candidate changed during preflight.')
+            if args.json:
+                print(json.dumps(review_plan(candidate, args.rounds, args.minutes), ensure_ascii=False))
+                return 0
             print(f'PREFLIGHT {candidate.fingerprint} files={len(candidate.coverage)} bytes={size} limit=100000; no review run')
             for name, image in candidate.assets.items():
                 print(f'LOCAL IMAGE {name} {json.dumps(image)}')
@@ -501,16 +706,25 @@ def main():
         receipt = directory / (wt.key + '.json')
         with (directory / (wt.key + '.lock')).open('ab') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            cycle = directory / (wt.key + '.cycle')
+            if args.mode == 'prepare':
+                prepare_cycle(wt, cycle, args)
+                receipt.unlink(missing_ok=True)
+                return 0
+            if args.mode == 'cancel':
+                load_cycle(cycle, args.scope)
+                receipt.unlink(missing_ok=True)
+                cycle.unlink()
+                print('Review cycle closed.')
+                return 0
+            if args.mode == 'retry' or (args.mode == 'review' and args.approved_scope is not None):
+                return run_cycle(wt, cycle, receipt, args)
             if args.mode == 'review':
+                need(args.report is None, 'Use --report with --approved-scope.')
+                cycle.unlink(missing_ok=True)
                 receipt.unlink(missing_ok=True)
                 candidate = review(wt, args.approved_fingerprint)
-                fd, tmp = tempfile.mkstemp(dir=directory)
-                try:
-                    with os.fdopen(fd, 'w') as f:
-                        json.dump(record(candidate), f)
-                    os.replace(tmp, receipt)
-                finally:
-                    Path(tmp).unlink(missing_ok=True)
+                save_json(receipt, record(candidate))
             else:
                 try:
                     candidate = wt.committed(args.push) if pushing else wt.candidate()
@@ -518,10 +732,22 @@ def main():
                         need(receipt.is_file(), 'No passing OCR receipt; run an approved review.')
                         need(strict_json(receipt.read_bytes()) == record(candidate),
                              'The candidate or review engine changed; obtain approval and run a new review.')
+                        if args.json:
+                            proof = {**describe(candidate), 'verified': True, 'commit': args.push}
+                            if pushing:
+                                proof['message'] = wt.git('show', '-s', '--format=%B', args.push).decode().rstrip('\n')
+                            if cycle.exists():
+                                history = strict_json(cycle.read_bytes())
+                                need(history.get('state') == 'passed' and history['attempts']
+                                     and history['attempts'][-1]['candidate'] == candidate.fingerprint,
+                                     'Mismatched review history.')
+                                proof['review'] = {'rounds': len(history['attempts']), 'original': history['first']}
                 except (Blocked, ValueError, OSError, subprocess.TimeoutExpired, StopIteration):
                     receipt.unlink(missing_ok=True)
                     raise
-        if pushing:
+        if args.mode == 'verify' and args.json:
+            print(json.dumps(proof, ensure_ascii=False))
+        elif pushing:
             print(f'PASS {candidate.fingerprint} base={candidate.base} commit={args.push}')
         else:
             prefix = '' if args.mode == 'fingerprint' else 'PASS '
@@ -529,7 +755,7 @@ def main():
         return 0
     except Blocked as exc:
         print(f'BLOCKED: {exc}', file=sys.stderr)
-    except (OSError, ValueError, subprocess.TimeoutExpired, StopIteration, KeyboardInterrupt, RecursionError):
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired, StopIteration, KeyboardInterrupt, RecursionError):
         print('BLOCKED: gate could not complete safely; no publication authorized.', file=sys.stderr)
     return 1
 

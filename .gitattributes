@@ -1,0 +1,5 @@
+# Keep the checked examples identical to the offline workshop on every checkout.
+demo/** text eol=lf linguist-generated=true
+tools/ui/*.template text eol=lf linguist-generated=true
+skills/jing-stack/evidence/shadcn.json text eol=lf linguist-generated=true
+skills/jing-stack/upstream/** linguist-vendored=true

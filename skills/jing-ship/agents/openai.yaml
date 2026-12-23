@@ -1,4 +1,4 @@
 interface:
   display_name: "jing-ship"
-  short_description: "커밋과 PR을 계획하고 리뷰 통과와 게시 승인을 따로 검증"
-  default_prompt: "$jing-ship 현재 변경의 커밋 계획과 PR 본문만 제안해 줘. 게시하지 마."
+  short_description: "GitHub 형태로 PR 문안을 미리 보고 승인한 버전만 게시"
+  default_prompt: "$jing-ship 현재 변경의 PR 초안과 GitHub 형식의 HTML을 만들어 줘. 게시하지 마."

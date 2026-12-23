@@ -1,0 +1,17 @@
+{
+  "repo": "example/review-kit",
+  "author": "developer",
+  "title": "직전 변경의 중복 검토 방지",
+  "base": "main",
+  "head": "fix/retry",
+  "baseSha": "988a34dd667f3b456a2c033443a5187cd8a70002",
+  "candidate": "7c717d81beb32f82aacc3a575e83b3045ca2c09dff4d015d8d88bc1e7a15668c",
+  "commit": "fix: skip consecutive duplicate reviews",
+  "draft": true,
+  "example": true,
+  "review": {
+    "rounds": 2,
+    "original": "1fc26d0d94af55bdd35bf95d0131f832c347c7ab60d75752c5b1d94efc1b56c5",
+    "changes": "직전과 같은 코드도 검토할 수 있던 문제를 재현했습니다. 중복 검사와 회귀 테스트를 추가했습니다."
+  }
+}

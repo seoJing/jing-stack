@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "question": "카드가 펼쳐질 때 다음 묶음으로 넘기는 로직도 필요할까요?",
+  "local": "이미 받은 카드 한 묶음의 시작 위치와 공개 순서만 정합니다.",
+  "sources": [
+    {
+      "observed": "클라이언트는 강조할 카드를 한 배열에 담아 전달합니다. 컴포넌트의 Next 조건은 이 경로에서 참이 되지 않습니다. 각 카드의 시작 위치는 부모와 카드의 중심 차이로 정합니다.",
+      "take": "공개할 묶음을 입력으로 받고, 중심에서 퍼지는 이동과 뒤집기를 순서대로 실행합니다.",
+      "leave": "서버 추첨, 소켓, 팀 세션, 여러 묶음 넘기기는 제외합니다.",
+      "revisit": "실제로 여러 묶음이 전달되거나 한 장씩 넘겨야 할 때 단계를 추가합니다.",
+      "probe": "강조 카드가 0장일 때 빈 모달을 열지 않는지, 건너뛰어도 지급 결과가 같은지 확인합니다.",
+      "repo": "Senryoku/Draftmancer",
+      "revision": "d11708ad5adbef3117c5a053e114796e08725e21",
+      "anchors": [
+        {
+          "role": "caller",
+          "path": "client/src/App.ts",
+          "start": 1416,
+          "end": 1426,
+          "sha256": "16f065e960dac592d2b93574b1db28b55d19911a81ceb73fa11bf426cfc7e9cd",
+          "id": "present"
+        },
+        {
+          "role": "implementation",
+          "path": "client/src/components/SealedPresentation.vue",
+          "start": 26,
+          "end": 30,
+          "sha256": "134785b3fe4990cebf12e4c35ed9bde6f416e18752ebf638c6735faed49710f4",
+          "id": "next"
+        },
+        {
+          "role": "implementation",
+          "path": "client/src/components/SealedPresentation.vue",
+          "start": 44,
+          "end": 49,
+          "sha256": "11389a56f50ad23917c4c7393b5ef19d12450c4e143267e9fcbc1c5484b3e0cf",
+          "id": "initial"
+        },
+        {
+          "role": "caller",
+          "path": "client/src/components/SealedPresentation.vue",
+          "start": 8,
+          "end": 24,
+          "sha256": "fbb12e29ed62dd10a2011d18a0df2f7dd6c9dc97ef937d28a23250a151be1c79",
+          "id": "transition"
+        },
+        {
+          "role": "implementation",
+          "path": "client/src/helper.ts",
+          "start": 215,
+          "end": 228,
+          "sha256": "0103e8998b24343dbf8ae7fb73e69cc8a2f59b1fb7ee138c7937eeedd8ed1ef5",
+          "id": "origin"
+        },
+        {
+          "role": "implementation",
+          "path": "client/src/css/booster-open.css",
+          "start": 148,
+          "end": 169,
+          "sha256": "3aea98a973d592ac5aacfff8fd4108b63d96a432f56a3c51b66e047a1cc28e64",
+          "id": "translate"
+        },
+        {
+          "role": "implementation",
+          "path": "client/src/css/booster-open.css",
+          "start": 171,
+          "end": 187,
+          "sha256": "eb6219190daf61cf79b74cd02f2d43d3814ec53dfc37539f406477e0f9bf2ef4",
+          "id": "flip"
+        }
+      ],
+      "license": "LICENSE",
+      "licenseSha256": "5a9cf004ad68850d0e093b286228795249f8974a46036496073abbaca3f475cc",
+      "product": {
+        "name": "Draftmancer",
+        "url": "https://draftmancer.com/",
+        "identity": {
+          "role": "identity",
+          "path": "client/template/index.html",
+          "start": 29,
+          "end": 29,
+          "sha256": "f51877563efbcb9e25888dfae9a6c2572a638690b1e6a25c4b171b15e389867f"
+        },
+        "focus": "reveal",
+        "entry": "present",
+        "connections": [
+          [
+            "present",
+            "next"
+          ],
+          [
+            "next",
+            "initial"
+          ],
+          [
+            "present",
+            "transition"
+          ],
+          [
+            "transition",
+            "origin"
+          ],
+          [
+            "origin",
+            "translate"
+          ],
+          [
+            "translate",
+            "flip"
+          ]
+        ],
+        "omitted": {
+          "nodes": 7,
+          "edges": 7
+        },
+        "unknown": "이 커밋의 배포 여부, 원본 브라우저에서의 재생과 모션 관련 회귀 검사는 확인하지 않았습니다.",
+        "files": 6,
+        "bytes": 178798,
+        "tests": "not-located",
+        "scope": "source-only"
+      }
+    }
+  ]
+}

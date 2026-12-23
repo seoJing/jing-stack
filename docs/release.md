@@ -1,0 +1,44 @@
+# 배포와 검증
+
+일반 ZIP은 설치기와 개발 도구를 포함합니다. [마켓플레이스 ZIP](marketplace.md)은 별도 카탈로그 아래 같은 스킬과 플러그인용 메타데이터를 넣습니다. 양쪽의 `demo/`는 빌드 시 격리해 생성한 실습 결과입니다. 둘 중 하나만 설치하세요. 플러그인 규격은 [OpenAI의 패키징 안내](https://developers.openai.com/plugins/build/plugins)를 기준으로 작성했습니다.
+
+## 받은 사람이 확인할 것
+
+GitHub의 **Code → Download ZIP**은 저장소의 소스 사본입니다. `demo/`와 `install.py`를 바로 사용할 수 있습니다. 아래의 두 체크섬 파일은 `tools/build_release.py`로 만든 배포본에만 있습니다.
+
+1. 믿을 수 있는 경로로 전달받은 `SHA256SUMS`와 두 ZIP을 같은 폴더에 둡니다. macOS에서는 `shasum -a 256 -c SHA256SUMS`, Linux에서는 `sha256sum -c SHA256SUMS`로 확인합니다. 한 파일만 받았다면 해당 줄과 그 파일의 값을 비교하세요. 해시 대조는 발행자 서명을 대신하지 않습니다.
+2. 한 버전을 새 디렉터리에 풉니다. 최상위 폴더의 `CONTENTS.sha256`도 같은 방법으로 확인할 수 있습니다. 일반 ZIP의 `README.md` 또는 마켓플레이스 ZIP의 안내를 따릅니다. 기존 설정은 자동 변경하지 않습니다.
+3. 일반 ZIP의 `python3 -I -B install.py --check`는 버전 숫자 외에 스킬의 실제 파일 내용을 대조합니다. `extra`에 수동으로 추가한 파일이 보이면 업데이트하기 전에 확인하세요. `node_modules`, 캐시, 숨김 파일은 비교에서 제외됩니다. 업데이트 후 선택적 화면 녹화 의존성은 별도로 준비합니다.
+4. 제거할 때는 이 버전의 `install.py`에 적힌 스킬 폴더만 현재 스킬 루트 밖으로 옮기세요. 필요 없어진 백업이나 선호 설정도 본인 확인 후 별도로 정리합니다. 마켓플레이스는 [해당 제거 방법](marketplace.md)을 사용합니다.
+
+## 개발자 확인
+
+POSIX, Python 3.9+, Git, Node 24.11+에서 실행합니다. 이미지 검증 테스트에 Pillow가 필요합니다. 브라우저 검증은 Google Chrome 153+, FFmpeg, ffprobe가 필요합니다. 의존성 설치에는 네트워크나 로컬 npm 캐시가 필요합니다. `D`는 개인 임시 폴더입니다.
+
+```sh
+D="$(mktemp -d)"
+python3 -B -m unittest discover -s tests -v
+node --test tests/services.test.mjs
+python3 -B -m unittest discover -s skills/jing-stack/gate -v
+python3 -I -B tools/demo.py "$D/demo"
+npm ci --ignore-scripts --no-audit --no-fund --prefix skills/jing-stack/evidence
+JING_STACK_EVIDENCE_DIR="$D/video" npm test --prefix skills/jing-stack/evidence
+node tools/check-demo.mjs "$D/demo" "$D/screens"
+npm ci --ignore-scripts --no-audit --no-fund --prefix tools/ui
+npm run check --prefix tools/ui
+python3 -I -B tools/build_release.py "$D/release"
+```
+
+`tools/build_release.py`는 `tools/release-files.txt`에 명시된 소스, 파생 메타데이터, 빌드 중 생성한 예제만 포함합니다. 저장소의 `demo/`와 새로 생성한 예제의 파일명 또는 내용이 다르면 빌드를 중단합니다. [UI 개발 안내](../tools/ui/README.md)에 따라 화면을 갱신한 뒤 위에서 만든 `"$D/demo"`와 `demo/`를 `diff -qr demo "$D/demo"`로 비교하세요. 의도한 변경만 검토해 반영하고, 새 파일은 목록에 정렬해 추가하세요. 공개 실습 캡처에는 개인 브라우저나 실제 검토 자료를 사용하지 않습니다.
+
+같은 소스와 같은 Python·zlib로 두 번 만든 ZIP 및 체크섬이 일치해야 합니다. 빌드는 사용자 홈, 배포 사이트나 원격 저장소를 변경하지 않습니다. 각 검증에는 새 출력 폴더를 사용합니다.
+
+Playwright가 요구하는 해당 엔진이 설치된 경우 `JING_TEST_BROWSER=firefox node tools/check-demo.mjs "$D/demo"`와 `JING_TEST_BROWSER=webkit node tools/check-demo.mjs "$D/demo"`로 같은 화면을 검증할 수 있습니다. 클립보드는 테스트용으로 대체합니다. 기기 화면 너비는 브라우저에서 재현하며 실제 휴대전화 인증을 뜻하지 않습니다.
+
+실습과 테스트는 임시 저장소·가짜 리뷰 응답으로 검토 승인과 중단 동작을 확인합니다. 검토 서비스의 실제 응답, 원격 PR 생성, Windows 네이티브와 원격 CI 결과를 의미하지 않습니다. [리뷰 절차](../skills/jing-stack/gate/README.md)에서 외부 전송, 실패 시 중단과 두 번째 결정을 확인하세요.
+
+## 공개 전 확인
+
+- [제3자 고지](../NOTICE.md)와 프로젝트 자체 배포 조건을 확인합니다. 현재 후보에 새 라이선스를 지정하지 않았습니다.
+- 시연에는 일반 예제만 씁니다. 개인 프로필, 글 샘플, 토큰, 캐시, 회사 경로와 리뷰 내역을 포함하지 않습니다.
+- 배포 채널과 공개 범위, 지원 대상, 문의 경로는 소유자가 선택합니다. 위 명령은 로컬 파일로 끝납니다.

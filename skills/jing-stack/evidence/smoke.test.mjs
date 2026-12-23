@@ -58,7 +58,7 @@ test('records a real click, renders local media, and reports pass/fail', { timeo
   const before = pixel('0'); // select the first frame, even if static frames were coalesced
   const after = pixel(String(Number(video.format.duration) - 0.3));
   assert.ok(before.length && before[2] > before[1] + 30, 'initial frame is blue');
-  assert.ok(after.length && after[1] > after[2] + 30, 'final frame is green');
+  assert.ok(after.length && after[2] < 50 && Math.abs(after[1] - after[2]) < 15, 'final frame is near-black');
   const browser = await chromium.launch({ executablePath: await findChromeBinary(), headless: true });
   t.after(() => browser.close());
   const page = await browser.newPage();
@@ -116,6 +116,28 @@ test('records a real click, renders local media, and reports pass/fail', { timeo
         `image clips its figure at ${width}px: ${JSON.stringify(image)}`);
       assert.ok(Math.abs(image.renderedHeight - image.renderedWidth * 450 / 800) <= 1);
     }
+    const originals = page.getByRole('button', { name: /원본 보기/ });
+    assert.equal(await originals.count(), 2);
+    const figureBounds = await page.locator('.lead figure').evaluateAll((figs) =>
+      figs.map((f) => f.getBoundingClientRect().top));
+    assert.equal(figureBounds[0] === figureBounds[1], width === 1440);
+    const dialog = page.getByRole('dialog', { name: '검수 이미지 원본' });
+    await originals.first().focus();
+    await page.keyboard.press('Enter');
+    const photo = dialog.locator('img');
+    assert.equal(await photo.getAttribute('alt'), 'Count 0');
+    assert.equal(await photo.evaluate((img) => img.clientWidth), 800);
+    if (width === 390) {
+      assert.ok(await dialog.locator('.original').evaluate((el) => el.scrollWidth > el.clientWidth));
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    assert.ok(await originals.first().evaluate((el) => el === document.activeElement));
+    await originals.last().click();
+    assert.equal(await photo.getAttribute('alt'), 'Count 1');
+    await dialog.getByRole('button', { name: '닫기' }).click();
+    await dialog.waitFor({ state: 'hidden' });
     const recording = page.locator('video');
     await recording.scrollIntoViewIfNeeded();
     await page.waitForFunction(() => document.querySelector('video').readyState >= 2);

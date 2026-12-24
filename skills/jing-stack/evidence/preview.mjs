@@ -1,78 +1,16 @@
-/** Offline PR and blog previews. No repository or network access. */
+/** Offline PR and blog exports. Only the explicit edit command starts a loopback listener. */
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ui, fill } from './ui.mjs';
-import { Marked } from '../upstream/marked/marked.mjs';
+import { esc, line, prose } from './markdown.mjs';
 
-const esc = (s) =>
-  s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const hash = (s, format = 'hex') => createHash('sha256').update(s).digest(format);
 const styles = ui.css + (await readFile(new URL('./preview.css', import.meta.url), 'utf8'));
 
-function prose(source, toc = null) {
-  if (!source.trim() || source.includes('\0') || Buffer.byteLength(source) > 512_000)
-    throw Error('Use nonempty UTF-8 Markdown of at most 512 kB.');
-  const renderer = {
-    html({ text }) {
-      return esc(text);
-    },
-    image({ text }) {
-      return `<span class="image-note">[이미지 · ${esc(text || '대체 텍스트 없음')}]</span>`;
-    },
-    link({ href, tokens }) {
-      const label = this.parser.parseInline(tokens);
-      const url = URL.parse(href);
-      return url && url.protocol === 'https:' && !url.username && !url.password
-        ? `<a href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${label}</a>`
-        : `<span class="image-note">${label}</span>`;
-    },
-    heading({ tokens, depth, text }) {
-      const content = this.parser.parseInline(tokens);
-      if (!toc || depth !== 2) return `<h${depth}>${content}</h${depth}>`;
-      const id = `part-${toc.length + 1}`;
-      toc.push({ id, title: text.replace(/[*_`]/g, '') });
-      return `<h2 id="${id}">${content}</h2>`;
-    },
-  };
-  return new Marked({ gfm: true, renderer }).parse(source);
-}
-
-const script = `
-const tabs=Array.from(document.querySelectorAll('[role=tab]'));
-function activate(tab) {
-  for(const item of tabs) {
-    const on=item===tab;
-    item.setAttribute('aria-selected',String(on));
-    item.tabIndex=on ? 0 : -1;
-    document.getElementById(item.getAttribute('aria-controls')).hidden=!on;
-  }
-  tab.focus();
-}
-for(const tab of tabs) {
-  tab.addEventListener('click',()=>activate(tab));
-  tab.addEventListener('keydown',ev=>{
-    if(!['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)) return;
-    ev.preventDefault();
-    activate(ev.key==='Home'?tabs[0]:ev.key==='End'?tabs.at(-1):tabs.find(t=>t!==tab));
-  });
-}
-const copy=document.querySelector('#copy');
-if(copy) copy.addEventListener('click',async()=>{
-  const live=document.querySelector('#copied');
-  const raw=document.querySelector('#raw');
-  try {
-    await navigator.clipboard.writeText(raw.textContent);
-    live.textContent='본문을 복사했어요.';
-  } catch {
-    activate(tabs[1]);
-    const range=document.createRange();
-    range.selectNodeContents(raw);
-    window.getSelection().removeAllRanges();
-    window.getSelection().addRange(range);
-    live.textContent='선택한 원문을 직접 복사하세요.';
-  }
-});
+const editor = await readFile(new URL('./pr-editor.js', import.meta.url), 'utf8');
+const themeScript = `
 const theme=document.querySelector('#theme');
 theme.addEventListener('click',()=>{
   const dark=document.documentElement.classList.toggle('dark');
@@ -81,6 +19,7 @@ theme.addEventListener('click',()=>{
 });`;
 
 function page(kind, title, markup) {
+  const script = kind === 'pr' ? themeScript + '\n' + editor : themeScript;
   const csp = `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash(script, 'base64')}'; base-uri 'none'; form-action 'none'`;
   return `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -99,13 +38,6 @@ const item = (title, value) => `<div class="item"><dt>${title}</dt><dd>${value}<
 
 const oid = (value) => typeof value === 'string' && /^[\da-f]{40}(?:[\da-f]{24})?$/.test(value);
 const fingerprint = (value) => typeof value === 'string' && /^[\da-f]{64}$/.test(value);
-const line = (value, limit = 512) =>
-  typeof value === 'string' &&
-  value &&
-  value === value.trim() &&
-  value.length <= limit &&
-  !/[\p{Cc}\p{Cf}]/u.test(value);
-
 function metadata(data) {
   const fields = ['repo', 'author', 'title', 'base', 'head', 'commit'];
   const names = [...fields, 'baseSha', 'candidate', 'draft', 'example', 'review'];
@@ -160,6 +92,24 @@ function reviewSummary(meta) {
   );
 }
 
+function composer(title, body, rendered) {
+  return `<div class="bar" role="tablist" aria-label="본문 표시 방식">
+        <button role="tab" type="button" id="t-preview" aria-selected="true" aria-controls="preview">미리보기</button>
+        <button role="tab" type="button" id="t-source" aria-selected="false" aria-controls="source" tabindex="-1">Markdown 편집</button>
+      </div>
+      <div class="panes">
+        <div role="tabpanel" id="source" aria-labelledby="t-source" hidden>
+          <label for="pr-title">PR 제목</label>
+          <input id="pr-title" value="${esc(title)}" autocomplete="off">
+          ${ui.format}
+          <textarea id="raw" aria-label="PR 본문" autocomplete="off" spellcheck="false">
+${esc(body).replaceAll('\r', '&#13;')}</textarea>
+        </div>
+        <div role="tabpanel" id="preview" aria-labelledby="t-preview" class="prose" tabindex="0">${rendered}</div>
+      </div>
+      <div class="actions"><span id="copied" role="status"></span>${ui.copy}${ui.saveDraft}</div>`;
+}
+
 export function renderPr(input, body) {
   const meta = metadata(input);
   const rendered = prose(body);
@@ -183,20 +133,14 @@ export function renderPr(input, body) {
   <div class="layout">
     <div class="timeline">${avatar}<div class="thread">
       <div class="byline"><strong>${esc(meta.author)}</strong> <span>PR 본문</span>${ui.author}</div>
-      <div class="bar" role="tablist" aria-label="본문 표시 방식">
-        <button role="tab" type="button" id="t-preview" aria-selected="true" aria-controls="preview">미리보기</button>
-        <button role="tab" type="button" id="t-source" aria-selected="false" aria-controls="source" tabindex="-1">Markdown</button>
-      </div>
-      <div role="tabpanel" id="preview" aria-labelledby="t-preview" class="prose" tabindex="0">${rendered}</div>
-      <div role="tabpanel" id="source" aria-labelledby="t-source" tabindex="0" hidden><pre id="raw"><span>${esc(body).replaceAll('\r', '&#13;')}</span></pre></div>
-      <div class="actions"><span id="copied" role="status"></span>${ui.copy}</div>
+      ${composer(meta.title, body, rendered)}
     </div></div>
     <aside><h2>게시 전 확인</h2>
       <dl>${reviewSummary(meta)}${item('저장소', esc(meta.repo))}${item('커밋 메시지', esc(meta.commit))}
       ${item('대상', meta.draft ? '초안 PR' : '일반 PR')}
       ${item('기준 커밋', `<code>${meta.baseSha ?? '미확정'}</code>`)}
       ${item('검토 대상', `<code>${meta.candidate ?? '검토 전'}</code>`)}</dl>
-      <details><summary>미리보기 식별자</summary><code>${id}</code></details>
+      <details><summary>미리보기 식별자</summary><code id="original-id">${id}</code></details>
     </aside>
   </div>
   <footer><strong>Jing Stack</strong> · 게시 전 2차 확인용입니다. 원격 이미지와 HTML은 불러오지 않으며 GitHub에서 보이는 결과와 차이가 있을 수 있습니다.</footer>
@@ -222,15 +166,51 @@ export function renderPost(markdown) {
   );
 }
 
-const readText = async (file) =>
+export const readText = async (file) =>
   new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await readFile(file));
 const save = (path, html) => writeFile(path, html, { mode: 0o600, flag: 'wx' });
 
+// The editor owns only the title and body. Never merge untrusted fields into the publishing metadata.
+export async function applyEdit(info, body, edit, directory) {
+  if (edit?.preview !== renderPr(info, body).id) throw Error('This edit belongs to a different preview.');
+  if (
+    Object.keys(edit).length !== 3 ||
+    typeof edit.body !== 'string' ||
+    !edit.body.isWellFormed() ||
+    typeof edit.title !== 'string' ||
+    !edit.title.isWellFormed()
+  )
+    throw Error('Invalid edit.');
+  const next = { ...info, title: edit.title };
+  const { id, html } = renderPr(next, edit.body);
+  if (id === edit.preview) throw Error('No changes.');
+  await mkdir(directory, { mode: 0o700 });
+  await save(join(directory, 'pr.json'), JSON.stringify(next, null, 2) + '\n');
+  await save(join(directory, 'body.md'), edit.body);
+  await save(join(directory, 'pr.html'), html);
+  return { directory, preview: id, example: !!info.example };
+}
+
 async function main(args) {
+  if (args[0] === 'edit' && args.length === 4) {
+    const { serve } = await import('./edit.mjs');
+    return serve(...args.slice(1));
+  }
+  if (args[0] === 'apply' && args.length === 5) {
+    const [, meta, md, edits, out] = args;
+    const result = await applyEdit(
+      JSON.parse(await readText(meta)),
+      await readText(md),
+      JSON.parse(await readText(edits)),
+      out,
+    );
+    console.log(JSON.stringify(result));
+    return;
+  }
   if (args[0] === 'blog' && args.length === 3) return save(args[2], renderPost(await readText(args[1])));
   if (args[0] !== 'pr' || ![4, 8].includes(args.length))
     throw Error(
-      'Use pr meta.json body.md preview.html [--check APPROVED --verified verification.json] or blog draft.md preview.html',
+      'Use pr meta.json body.md preview.html [--check APPROVED --verified verification.json] or edit meta.json body.md NEW_DIR or apply meta.json body.md edits.json NEW_DIR or blog draft.md preview.html',
     );
   const [, metaPath, bodyPath, output, check, approved, flag, proofPath] = args;
   const info = JSON.parse(await readText(metaPath));

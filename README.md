@@ -75,7 +75,7 @@ python3 -I -B install.py --check
 ```text
 $jing-search 드래그를 취소하면 항목이 원위치로 돌아오는 서비스와 소스만 찾아 줘.
 $jing-stack 앞서 찾은 방식을 적용해서 고쳐 줘. 검수 보고서까지 부탁해.
-$jing-ship PR 본문을 GitHub 형식의 HTML로 보여 줘. 게시하지 마.
+$jing-ship PR 미리보기에서 제목과 Markdown 본문을 직접 고치고 싶어. 게시하지 마.
 $jing-blog 내가 쓴 두 글을 참고해서 이번에 판단을 바꾼 테스트를 중심으로 글을 써 줘.
 ```
 
@@ -113,7 +113,7 @@ $jing-stack 이번 변경을 검수하고 OCR을 거쳐 PR까지 만들어 줘.
 | [$jing-verify](skills/jing-verify/SKILL.md) | 완료 조건마다 관찰과 미확인, 로컬 테스트와 원격 CI 구분 |
 | [$jing-evidence](skills/jing-evidence/SKILL.md) | 캡처·영상·근거를 검수 보고서로 전달 |
 | [$jing-review](skills/jing-review/SKILL.md) | 로컬 검토 또는 동의한 범위 안의 독립 검토와 수정 반복 |
-| [$jing-ship](skills/jing-ship/SKILL.md) | GitHub 형식 HTML과 원문 대조, 승인된 PR 게시 |
+| [$jing-ship](skills/jing-ship/SKILL.md) | [PR 제목·Markdown 편집](skills/jing-stack/evidence/README.md#2-pr-초안), 저장한 문안 확인 후 승인된 PR 게시 |
 | [$jing-blog](skills/jing-blog/SKILL.md) | 개인 문체와 사례를 담은 Markdown·HTML 글 |
 | [$jing-learn](skills/jing-learn/SKILL.md) | 같은 입력으로 구현 방식 비교 |
 | [$jing-retro](skills/jing-retro/SKILL.md) | 개인 회고와 다음에 쓸 판단 기준 |

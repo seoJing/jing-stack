@@ -58,20 +58,22 @@ python3 -B "$GATE" verify --json > "$D/verified.json"
 node "$PREVIEW" pr "$D/pr.json" "$D/body.md" "$D/pr.html"
 ```
 
+[편집기](../evidence/README.md#제목과-본문-편집)를 사용했다면 게시 승인 전에 저장 완료를 확인하고 편집 서버를 종료한다. 마지막 `latest.json`의 `directory` 또는 `apply` 결과를 `PR_DIR`로 사용한다. 수정하지 않았으면 `PR_DIR`은 `D`다. 제목·본문이 바뀌면 새 HTML과 식별자로 확인받는다. 저장이나 다운로드만으로 승인하지 않는다.
+
 `verified.json`의 기준 SHA·브랜치·후보를 사용한다. `review`가 있으면 같은 `rounds`와 `original`, 처음 검수 이후 달라진 점을 설명하는 `changes`를 `pr.json`의 `review`에 넣는다. 이 설명은 로컬 사이드바에만 노출된다. 편집 가능한 본문과 HTML, 최초 결과에서 달라진 내용, 최종 QA, 지적·처리, 저장소와 대상 브랜치, 커밋 메시지와 전체 `preview`를 함께 보여 준다. 사람이 **그 버전의 커밋과 푸시, PR 생성 또는 지정한 갱신**을 승인할 때만 앞서 제시한 값을 `APPROVED_PREVIEW`로 사용한다. 본문이나 대상이 바뀌면 다시 렌더링한다. 게시가 허용되기 전에는 원격 쓰기를 하지 않는다.
 
 ```sh
 python3 -B "$GATE" verify --json > "$D/before-commit.json"
-node "$PREVIEW" pr "$D/pr.json" "$D/body.md" "$D/pr.html" --check "$APPROVED_PREVIEW" --verified "$D/before-commit.json"
+node "$PREVIEW" pr "$PR_DIR/pr.json" "$PR_DIR/body.md" "$PR_DIR/pr.html" --check "$APPROVED_PREVIEW" --verified "$D/before-commit.json"
 ```
 
 원격과 기존 PR, 승인 대상과의 일치를 확인하고 이 인덱스만 승인된 메시지로 커밋한다. 하나의 통과 기록에는 부모 하나인 커밋 하나만 허용된다. 푸시 전과 PR 생성 직전에 아래 검사를 수행한다.
 
 ```sh
 python3 -B "$GATE" verify --push "$(git rev-parse HEAD)" --json > "$D/after-commit.json"
-node "$PREVIEW" pr "$D/pr.json" "$D/body.md" "$D/pr.html" --check "$APPROVED_PREVIEW" --verified "$D/after-commit.json"
+node "$PREVIEW" pr "$PR_DIR/pr.json" "$PR_DIR/body.md" "$PR_DIR/pr.html" --check "$APPROVED_PREVIEW" --verified "$D/after-commit.json"
 ```
 
-확인한 SHA만 승인한 기능 브랜치로 보낸다. `verify --push`에서 나온 커밋 메시지와 승인한 한 줄 메시지의 일치를 확인한다. 원격 SHA와 기준 브랜치, 저장소, 제목, draft 여부를 대조한다. GitHub CLI에 대상과 브랜치를 명시하고 `--body-file "$D/body.md"`를 사용한다. 원격 PR과 CI를 확인하고 종료한다. 충돌, 부분 성공, 본문 변경 시 중복 게시하지 않는다.
+확인한 SHA만 승인한 기능 브랜치로 보낸다. `verify --push`에서 나온 커밋 메시지와 승인한 한 줄 메시지의 일치를 확인한다. 원격 SHA와 기준 브랜치, 저장소, 제목, draft 여부를 대조한다. GitHub CLI에 대상과 브랜치를 명시하고 `PR_DIR`의 `pr.json` 제목과 `--body-file "$PR_DIR/body.md"`를 사용한다. 원격 PR과 CI를 확인하고 종료한다. 충돌, 부분 성공, 본문 변경 시 중복 게시하지 않는다.
 
 범위는 후보를 구분하기 위한 로컬 기록이다. 같은 사용자 권한으로 조작한 파일을 방어하거나 채팅에서 받은 동의를 증명하지 않는다. 검증 JSON은 반드시 방금 성공한 명령에서 얻는다. `TMPDIR/jing-stack-ocr-gate-<uid>`에 제한된 모드로 지문·만료·회차만 저장하며 원문과 지적은 보관하지 않는다.

@@ -89,9 +89,12 @@ skills/jing-stack/SKILL.md
 skills/jing-stack/agents/openai.yaml
 skills/jing-stack/evidence/README.md
 skills/jing-stack/evidence/demo.html
+skills/jing-stack/evidence/edit.mjs
 skills/jing-stack/evidence/index.mjs
+skills/jing-stack/evidence/markdown.mjs
 skills/jing-stack/evidence/package-lock.json
 skills/jing-stack/evidence/package.json
+skills/jing-stack/evidence/pr-editor.js
 skills/jing-stack/evidence/preview.css
 skills/jing-stack/evidence/preview.mjs
 skills/jing-stack/evidence/preview.test.mjs
@@ -167,6 +170,7 @@ tools/ui/feature.template
 tools/ui/feature.tsx
 tools/ui/package-lock.json
 tools/ui/package.json
+tools/ui/pr-editor.mjs
 tools/ui/surfaces.tsx
 tools/ui/theme.css
 tools/ui/workshop.template

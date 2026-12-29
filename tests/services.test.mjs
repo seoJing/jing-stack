@@ -194,3 +194,111 @@ test('product reports separate absent tests, missing license and untrusted narra
   }
   assert.match(renderSourcePage(get('pool')), /원본 테스트 위치/);
 });
+
+test('traffic observations show only bounded status counts for a selected code anchor', () => {
+  const study = JSON.parse(
+    readFileSync(new URL('../skills/jing-search/examples/pool.verified.json', import.meta.url)),
+  );
+  const product = study.sources[0].product;
+  assert.doesNotMatch(renderSourcePage(study), /통신 관찰/);
+  const ok = { status: 200, count: 2, body: 'private-body' };
+  const traffic = { node: 'route', method: 'POST', responses: [ok, { status: null, count: 1 }] };
+  product.traffic = { ...traffic, url: 'private-url' };
+  const page = renderSourcePage(study);
+  assert.match(page, /통신 관찰.*<code>route<\/code> · POST · HTTP 200 2건 · 상태 미확인 1건/);
+  assert.match(page, /해당 코드가 요청을 보냈는지는 확인되지 않았습니다/);
+  assert.doesNotMatch(page, /private-(url|body)/);
+  product.traffic = { ...traffic, node: 'send', responses: [] };
+  assert.match(renderSourcePage(study), /일치 기록 없음/);
+  for (const change of [
+    { node: 'missing' },
+    { node: 'count' }, // A test anchor is not an application call.
+    { method: 'private-method' },
+    { responses: [ok, ok] },
+    { responses: [{ status: 600, count: 1 }] },
+    { responses: [{ status: '200', count: 1 }] },
+    { responses: [{ status: 200, count: 0 }] },
+    { responses: [ok, { status: 404, count: 99 }] },
+  ]) {
+    product.traffic = { ...traffic, ...change };
+    assert.throws(() => renderSourcePage(study), /Invalid traffic/);
+  }
+});
+
+test('one public UI observation is distinct from a separate implementation and test evidence', () => {
+  const observation = {
+    method: 'Fixture browser', steps: [{ action: 'Open <card>', result: '0 → 1 <script>' }], limit: 'One screen',
+  };
+  const ui = {
+    name: 'Demo & Co', url: 'https://example.org/cards', focus: 'open', observation,
+    take: 'Reveal', leave: 'Storage', revisit: 'Sync', probe: 'Repeat', unknown: 'Internal state',
+  };
+  const study = { schema: 1, question: 'How?', local: 'One pack', sources: [], ui };
+  const html = renderSourcePage(study);
+  assert.match(html, /화면 관찰 1건/);
+  assert.match(html, /href="https:\/\/example.org\/cards"/);
+  assert.match(html, /Demo &amp; Co/);
+  assert.match(html, /Open &lt;card&gt;.*0 → 1 &lt;script&gt;/);
+  assert.match(html, /관찰 한계 · One screen/);
+  assert.match(html, /미확인<\/dt><dd>Internal state/);
+  assert.doesNotMatch(html, /<script>|코드 선례|고정한 소스|name="jing-checks"/);
+  observation.performance = { fetch: 0, xhr: 1, elapsedMs: 123, appeared: true, body: 'private-value' };
+  const measured = renderSourcePage(study);
+  assert.match(measured, /클릭 시도부터 표시 확인까지 123ms · fetch 0건 · XHR 1건/);
+  assert.match(measured, /백그라운드 통신.*인과관계.*응답 내용.*서버 지연/);
+  assert.doesNotMatch(measured, /private-value/);
+  const { sources } = JSON.parse(
+    readFileSync(new URL('../skills/jing-search/examples/flip.verified.json', import.meta.url)),
+  );
+  assert.match(renderSourcePage({ ...study, sources }), /별도 구현 비교[\s\S]*react-card-flip/);
+  for (const url of ['http://example.org/', 'https://127.0.0.1/', 'https://a.internal/', 'https://example.org/?token=x'])
+    assert.throws(() => renderSourcePage({ ...study, ui: { ...ui, url } }));
+  observation.steps.push(observation.steps[0]);
+  assert.throws(() => renderSourcePage(study));
+});
+
+test('unavailable browser counts never become zero or a confirmed display', () => {
+  const study = JSON.parse(
+    readFileSync(new URL('../skills/jing-search/examples/draw.verified.json', import.meta.url)),
+  );
+  const note = study.sources[0].product.observation;
+  assert.doesNotMatch(renderSourcePage(study), /클릭 시도부터/);
+  const unavailable = { fetch: null, xhr: null, elapsedMs: 5000, appeared: false };
+  note.performance = unavailable;
+  const html = renderSourcePage(study);
+  assert.match(html, /관찰 종료\(표시 미확인\)까지 5000ms · 통신 관찰 불가/);
+  assert.doesNotMatch(html, /fetch 0건|XHR 0건/);
+  for (const change of [{ fetch: 0 }, { xhr: 1 }, { fetch: -1, xhr: 2 }, { elapsedMs: 0.5 }, { appeared: 1 }]) {
+    note.performance = { ...unavailable, ...change };
+    assert.throws(() => renderSourcePage(study), /Invalid browser performance/);
+  }
+});
+
+test('a local test click requires a local source and shows the independent UI outcome', () => {
+  const study = JSON.parse(
+    readFileSync(new URL('../skills/jing-search/examples/pool.verified.json', import.meta.url)),
+  );
+  const source = study.sources[0];
+  const ui = { button: 'open', result: 'ready', appeared: true, blocked: false };
+  source.product.traffic = { node: 'route', method: 'POST', responses: [], ui };
+  assert.throws(() => renderSourcePage(study)); // Public URLs cannot carry a local click.
+  source.product.url = '/demo';
+  assert.throws(() => renderSourcePage(study));
+  source.repo = 'local';
+  const html = renderSourcePage(study);
+  assert.match(html, /로컬 테스트 앱/);
+  assert.doesNotMatch(html, /href="\/demo"/);
+  assert.match(html, /open<\/code> 1회 클릭 · <code>ready<\/code> 숨김 → 표시 확인 · 범위 밖 요청 차단 없음/);
+  assert.match(html, /일치 기록 없음/);
+  source.product.traffic.ui = { ...ui, appeared: false, blocked: true };
+  assert.match(renderSourcePage(study), /표시 미확인 · 범위 밖 요청 차단 있음/);
+  for (const change of [{ result: 'open' }, { button: 'a b' }, { appeared: 1 }, { blocked: 'no' }]) {
+    source.product.traffic.ui = { ...ui, ...change };
+    assert.throws(() => renderSourcePage(study));
+  }
+  source.product.traffic.ui = ui;
+  for (const url of ['//example.org', '/demo/../other', '/demo/./other', '/demo?key=x']) {
+    source.product.url = url;
+    assert.throws(() => renderSourcePage(study));
+  }
+});

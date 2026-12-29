@@ -73,6 +73,9 @@ python3 -I -B install.py --check
 ## 필요한 단계만 요청하기
 
 ```text
+$jing-search 이 공개 주소에서 배송 안내를 펼쳤을 때 화면이 어떻게 바뀌는지, 얼마나 기다리고 통신은 몇 건인지 확인해 줘.
+$jing-plan 다시 보기를 누르면 카드가 두 배가 된다는 티켓이야. 명세는 없어. 원인 가설과 구분할 테스트를 정해 줘.
+$jing-plan 카드마다 조회한다는 API 사양을 검토해 줘. 실제 사례와 비교하고 이 방식을 유지할 조건과 대안의 비용, 검증할 질문을 알려 줘.
 $jing-search 드래그를 취소하면 항목이 원위치로 돌아오는 서비스와 소스만 찾아 줘.
 $jing-stack 앞서 찾은 방식을 적용해서 고쳐 줘. 검수 보고서까지 부탁해.
 $jing-ship PR 미리보기에서 제목과 Markdown 본문을 직접 고치고 싶어. 게시하지 마.
@@ -80,6 +83,18 @@ $jing-blog 내가 쓴 두 글을 참고해서 이번에 판단을 바꾼 테스�
 ```
 
 한 단계만 지정하면 거기서 멈춥니다. 새 기능은 서비스 탐색 → 코드와 로직 비교 → 계획 → 구현 → 간소화 → 검수 순서로 진행합니다. 작은 수정은 프로젝트 내부 코드에서 시작합니다. 공개 소스가 없으면 관찰한 동작과 직접 설계한 대안을 구분합니다.
+
+사양이 없으면 증상이나 원하는 동작에서 시작합니다. 사양이 있어도 [현업 선례와 대안의 비용](skills/jing-stack/references/prior-art.md)을 비교합니다. 결정한 범위는 팀의 구현 절차로 넘기고, 가정과 불일치는 `$jing-verify`에서 같은 입력으로 검증합니다.
+
+### URL로 한 동작 살펴보기
+
+[공개 페이지 관찰](skills/jing-search/service.md#외부-url에서-한-동작-관찰)은 URL과 목표 동작에서 시작합니다. 기존 Playwright와 Chrome으로 새 세션을 열고, 같은 화면에서 버튼을 한 번 눌러 결과 문구가 보일 때까지의 경과 시간과 브라우저에 기록된 fetch·XHR 완료 건수를 비교합니다. 로컬 서버나 통신 파일을 준비할 필요가 없습니다. 백그라운드 통신이 섞일 수 있어 클릭이 요청을 일으켰다고 단정하지 않습니다.
+
+브라우저 도구가 없으면 확인한 화면과 미측정 항목을 구분합니다. [허가된 테스트 자료와 코드 대조](skills/jing-search/service.md#통신-근거-대조)에는 팀의 검증 기록, 비식별 자료 또는 자체 로컬 테스트 앱을 쓸 수 있습니다. Reverse API Engineer의 집계 코드 일부를 포함하며 별도 스킬이나 CLI를 설치하지 않습니다.
+
+### 피그마에서 정하지 않은 동작 검토하기
+
+“이 필터가 표와 요약 중 어디까지 바꾸나요?”처럼 결정에 필요한 질문부터 확인합니다. 팀 디자인 시스템·피그마·유사 화면에서 답을 얻은 항목은 유지합니다. [같은 작업의 실제 사례와 비교](skills/jing-search/service.md#조작부와-영향-영역)할 때 UI UX Pro Max의 검색 코드로 표·칩·빈 상태 등 관련 지침을 찾고 Open UI의 선택·팝오버 예제를 실행할 수 있습니다. 메뉴 전환을 비교할 때만 Transitions.dev의 공개 무료 CSS를 선택적으로 조회합니다. 새 스타일이나 모션 적용은 요구하지 않습니다.
 
 ### PR 생성까지 맡기면 두 번 확인합니다
 
@@ -106,8 +121,8 @@ $jing-stack 이번 변경을 검수하고 OCR을 거쳐 PR까지 만들어 줘.
 | 호출 | 맡기는 일 |
 |---|---|
 | [$jing-stack](skills/jing-stack/SKILL.md) | 요청한 단계만 연결하고 결과 전달 |
-| [$jing-plan](skills/jing-plan/SKILL.md) | 기대 동작, 제외 범위와 완료 조건 |
-| [$jing-search](skills/jing-search/SKILL.md) | 기능으로 실제 서비스 탐색, 호출부·분기·테스트 추적과 부분 이식 판단 |
+| [$jing-plan](skills/jing-plan/SKILL.md) | 증상 재현과 원인 가설, 사양·대안 비교와 완료 조건 |
+| [$jing-search](skills/jing-search/SKILL.md) | 실제 서비스의 한 동작과 성능 관찰, 호출부·분기·테스트 대조 |
 | [$jing-build](skills/jing-build/SKILL.md) | 한 명의 작성자가 재현하고 구현 |
 | [$jing-simplify](skills/jing-simplify/SKILL.md) | 중복 상태와 불필요한 추상화 검토 |
 | [$jing-verify](skills/jing-verify/SKILL.md) | 완료 조건마다 관찰과 미확인, 로컬 테스트와 원격 CI 구분 |
@@ -129,12 +144,26 @@ python3 -I -B tools/demo.py ./jing-demo
 node --test tests/services.test.mjs
 ```
 
+[브라우저 테스트](docs/release.md#개발자-확인)는 모의 HTTPS 화면과 격리된 로컬 앱만 사용합니다.
+
 [전체 테스트와 배포 절차](docs/release.md) · [기능 단위로 소스 읽기](skills/jing-search/service.md) · [이전 사례 · NOCTILUME](docs/cases/noctilume.md)
+
+### Jing Stack 자체의 원본 관리
+
+개발 저장소에서만 `$jing-integrate`로 새 원본의 채택 가치나 [현재 목록](skills/jing-stack/upstreams.json)의 갱신 필요성을 검토합니다. “이 레포 쓸 만해?”에는 변경 없이 답합니다. 탑재·갱신 요청을 받으면 이전 원본과 새 원본, 징스택 이식본의 차이를 검토해 필요한 판단만 반영합니다. 이 스킬은 두 배포 ZIP과 설치 대상 14개에 포함되지 않습니다.
+
+```sh
+python3 -I -B .agents/skills/jing-integrate/scripts/upstreams.py list
+python3 -I -B .agents/skills/jing-integrate/scripts/upstreams.py check
+python3 -I -B .agents/skills/jing-integrate/scripts/upstreams.py check rea rae ocr --online --diff
+```
+
+기본 검사는 오프라인입니다. 마지막 명령은 공개 메타데이터로 고정 버전과 최신판의 추적 파일·고지 변경을 비교하고 이전·최신 원본 링크와 연결 위치를 보여 줍니다. 조회 한도나 이력 차이로 확인하지 못한 항목은 `unknown`입니다. 새 버전을 설치하거나 자동 적용하지 않습니다.
 
 ## 도구와 출처
 
 - [설정과 연결](skills/jing-ot/references/checks.md) · 연결한 문서 서비스는 필요한 자료만 선택해서 사용합니다. Windows 네이티브에서는 외부 검토 게이트와 워크숍을 지원하지 않습니다.
 - [코드 추적](skills/jing-stack/references/prior-art.md) · 공개 GitHub 원문 요청과 캐시 사용은 선택입니다. 로컬 커밋만으로 조사할 수 있습니다.
 - [기능 탐색](skills/jing-search/service.md) · REA의 구조 그래프 탐색 부분을 포함합니다. 에이전트가 서비스와 공개 소스를 확인하고 구간을 고릅니다. 닫힌 서비스의 내부 코드나 운영 버전은 추정하지 않습니다.
-- [화면 증거](skills/jing-stack/evidence/README.md) · HTML 네 종류는 Node.js 24.11+로 생성할 수 있습니다. 캡처에만 별도 npm 패키지와 Chrome 153+를 사용합니다. 녹화 테스트에 FFmpeg·ffprobe가 필요합니다.
+- [화면 증거](skills/jing-stack/evidence/README.md) · HTML 네 종류는 Node.js 24.11+로 생성할 수 있습니다. 브라우저 관찰과 캡처는 별도 npm 패키지와 Chrome 153+를 사용합니다. 녹화 테스트에 FFmpeg·ffprobe가 필요합니다.
 - [참고 자료의 출처와 라이선스](NOTICE.md) · [고정 버전](skills/jing-stack/upstreams.json) · [배포 전 검증 명령](docs/release.md). 계정 정보나 외부 모델·OCR·브라우저 실행 파일은 포함하지 않습니다.

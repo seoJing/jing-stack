@@ -1,0 +1,52 @@
+Open UI reports — excerpts in controls.html
+https://github.com/openui/open-ui/tree/46ce358149868cef570577f47f342e13d71fa76c/site/src/pages/components/
+
+Customizable Select Element (Explainer) — @josepharhar, @gregwhitworth, @scottaohara, @mfreed7, @lukewarlow
+  customizable-select.explainer.mdx, lines 154-165
+Popover API (Explainer) — @mfreed7, @scottaohara, @BoCupp-Microsoft, @domenic, @gregwhitworth, @chrishtr, @dandclark, @una, @smhigley, @aleventhal, @jh3y
+  popover.research.explainer.mdx, lines 152-155, 355-357
+Table (Editor's Draft) — Open UI contributors
+  table.mdx, lines 35
+Filterable Select (Explainer) — @josepharhar
+  filterable-select.explainer.mdx, lines 152, 154
+
+Jing Stack changes © 2026 Jing Stack contributors. The original HTML, CSS and
+supportsPopover function are copied verbatim. Jing Stack combines the excerpts,
+adds Korean guidance, anchors and a support message, and renders the English
+draft and proposal excerpts as HTML without Markdown numbering or emphasis.
+
+Copyright © 2026 World Wide Web Consortium. All Rights Reserved. This work is distributed under the W3C® Software and Document License [1] in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+[1] https://www.w3.org/Consortium/Legal/copyright-software
+
+Open UI repository notice (LICENSE.md)
+All Reports in this Repository are licensed by Contributors
+under the
+[W3C Software and Document License](http://www.w3.org/Consortium/Legal/2015/copyright-software-and-document).
+
+Contributions to Specifications are made under the
+[W3C CLA](https://www.w3.org/community/about/agreements/cla/).
+
+Contributions to Test Suites are made under the
+[W3C 3-clause BSD License](https://www.w3.org/Consortium/Legal/2008/03-bsd-license.html)
+
+W3C Software and Document License (2015)
+https://www.w3.org/copyright/software-license-2015/
+This work is being provided by the copyright holders under the following license.
+
+License
+
+By obtaining and/or copying this work, you (the licensee) agree that you have read, understood, and will comply with the following terms and conditions.
+
+Permission to copy, modify, and distribute this work, with or without modification, for any purpose and without fee or royalty is hereby granted, provided that you include the following on ALL copies of the work or portions thereof, including modifications:
+
+- The full text of this NOTICE in a location viewable to users of the redistributed or derivative work.
+- Any pre-existing intellectual property disclaimers, notices, or terms and conditions. If none exist, the W3C Software and Document Short Notice should be included.
+- Notice of any changes or modifications, through a copyright statement on the new code or document such as "This software or document includes material copied from or derived from [title and URI of the W3C document]. Copyright © [YEAR] W3C® (MIT, ERCIM, Keio, Beihang)."
+
+Disclaimers
+
+THIS WORK IS PROVIDED "AS IS," AND COPYRIGHT HOLDERS MAKE NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO, WARRANTIES OF MERCHANTABILITY OR FITNESS FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF THE SOFTWARE OR DOCUMENT WILL NOT INFRINGE ANY THIRD PARTY PATENTS, COPYRIGHTS, TRADEMARKS OR OTHER RIGHTS.
+
+COPYRIGHT HOLDERS WILL NOT BE LIABLE FOR ANY DIRECT, INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF ANY USE OF THE SOFTWARE OR DOCUMENT.
+
+The name and trademarks of copyright holders may NOT be used in advertising or publicity pertaining to the work without specific, written prior permission. Title to copyright in this work will at all times remain with copyright holders.

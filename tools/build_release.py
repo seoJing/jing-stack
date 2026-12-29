@@ -56,6 +56,9 @@ def read_sources():
     upstreams = json.loads(data['skills/jing-stack/upstreams.json'])
     for name, base in [
         ('marked', 'skills/jing-stack/upstream/marked/'),
+        ('openui', 'skills/jing-stack/upstream/openui/'),
+        ('uipro', 'skills/jing-stack/upstream/uipro/'),
+        ('rae', 'skills/jing-stack/upstream/rae/'),
         ('rea', 'skills/jing-stack/upstream/rea/'),
         ('draftmancer', 'skills/jing-search/examples/'),
     ]:

@@ -11,6 +11,10 @@ npm ci --ignore-scripts --no-audit --no-fund
 
 Requires Node.js 24.11+ and local Google Chrome 153+ (native CDP screen recording). The adapter checks `chromePath`, then `CHROME_PATH`, then known local Chrome locations via `chrome-capture`. It does not use the regular Chrome profile. The capture packages are `chrome-capture@0.1.3` and `playwright@1.65.1`. Markdown previews include [Marked 18.0.11](../upstream/marked/LICENSE). FFmpeg and ffprobe are needed only for the smoke test.
 
+## One interaction
+
+[Public UX checks](../../jing-search/service.md#외부-url에서-한-동작-관찰) use a fresh browser for one permitted button click. Only browser timing totals and the visible result enter the study. [Local test checks](../../jing-search/service.md#통신-근거-대조) compare a known route with a selected source range. [UI reference checks](../../jing-search/service.md#조작부와-영향-영역) run bundled controls in an offline page. Fetching the pinned Free menu CSS separately requires an explicit option. None of these paths records video.
+
 ## API
 
 Save this as an `.mjs` file next to `index.mjs` (or adjust the import path):

@@ -3,3 +3,6 @@ demo/** text eol=lf linguist-generated=true
 tools/ui/*.template text eol=lf linguist-generated=true
 skills/jing-stack/evidence/shadcn.json text eol=lf linguist-generated=true
 skills/jing-stack/upstream/** linguist-vendored=true
+skills/jing-stack/upstream/rae/** text eol=lf
+skills/jing-stack/upstream/uipro/** text eol=lf
+skills/jing-stack/upstream/openui/** text eol=lf

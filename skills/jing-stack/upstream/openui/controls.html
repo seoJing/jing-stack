@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open UI · 선택과 열림 상태</title>
+<h1>Open UI 동작 예제</h1>
+<p>Jing Stack이 원본 예제를 발췌해 한 페이지로 묶었습니다. <a href="LICENSE">원작자와 변경 내역 및 W3C 라이선스</a></p>
+
+<section id="select">
+<h2>선택한 항목의 표시</h2>
+<p>목록에서 two를 선택해 버튼과 선택값이 함께 바뀌는지 확인합니다. 맞춤 선택을 지원하지 않는 브라우저에서는 기본 선택 상자로 보일 수 있습니다.</p>
+<select>
+  <button>
+    selected option: <selectedcontent></selectedcontent>
+  </button>
+  <option>one</option>
+  <option>two</option>
+</select>
+<style>
+select, ::picker(select) {
+  appearance: base-select;
+}
+</style>
+</section>
+
+<section id="popover">
+<h2>같은 팝오버를 여닫는 조작부</h2>
+<p>첫 버튼으로 열고 다시 눌러 닫습니다. 나머지 두 버튼은 각각 열기와 닫기만 합니다.</p>
+<button popovertarget="foo">Toggle the popover</button>
+<button popovertarget="foo" popovertargetaction="show">This button only shows the popover</button>
+<button popovertarget="foo" popovertargetaction="hide">This button only hides the popover</button>
+<div id="foo" popover>Popover content</div>
+<script>
+function supportsPopover() {
+  return HTMLElement.prototype.hasOwnProperty('popover')
+}
+if (!supportsPopover()) document.querySelector('#popover p').textContent = '이 브라우저에서는 팝오버를 확인할 수 없습니다.'
+</script>
+</section>
+
+<section id="table">
+<h2>표 헤더와 필터 상태 · 편집 초안</h2>
+<blockquote lang="en"><code>::part-table-header-cell</code> — Column header. May contain interactive elements and icons to represent sorting/filtering states</blockquote>
+<p>필터가 표 밖의 요약에도 영향을 주는지, 좁은 화면이나 빈 결과에서 조작부가 어디에 남는지는 이 초안만으로 알 수 없습니다.</p>
+</section>
+
+<section id="filter">
+<h2>필터 입력과 선택 확정 · 제안 단계</h2>
+<blockquote lang="en">
+<p>Focus remains in <code>&lt;input&gt;</code>: While the user types and navigates options, DOM focus stays inside the <code>&lt;input&gt;</code> element so character entry is never interrupted.</p>
+<p>Commit selection on <code>Enter</code>: Pressing <code>Enter</code> or clicking an option selects that <code>&lt;option&gt;</code>, sets the <code>&lt;select&gt;</code> element's value, and closes the dropdown picker if applicable.</p>
+</blockquote>
+<p>위 선택 예제는 필터링을 실행하지 않습니다. 실제 입력 초점과 확정 시점은 대상 화면에서 확인합니다.</p>
+</section>
+</html>

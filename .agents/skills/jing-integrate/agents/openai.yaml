@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jing Stack 원본 관리"
+  short_description: "징스택에 사용할 원본 코드를 평가하고 이식 범위와 최신 변경을 점검합니다"
+  default_prompt: "$jing-integrate 이 레포의 어떤 코드가 징스택에 도움이 될지 변경 없이 검토해 줘."

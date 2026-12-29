@@ -151,9 +151,9 @@ export function renderSourcePage(study) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>${esc(study.question)} · Jing Stack</title><style>${css}</style></head>
-<body class="source-page"><header class="top"><div class="shell">${ui.brand}${fill(ui.metric, '코드 선례')}</div></header>
+<body class="source-page"><header class="top"><div class="shell">${ui.brand}${fill(ui.metric, study.ui ? '화면 관찰' : '코드 선례')}</div></header>
 <main>${content}
-<footer>고정한 소스에서 확인한 범위입니다. 확인 방법은 제안이며 실행 결과는 별도 검수 보고서에서 다룹니다.</footer>
+<footer>${study.ui ? '제공된 화면 관찰을 정리했습니다. 서비스 내부 구현은 미확인입니다.' : '고정한 소스에서 확인한 범위입니다.'} 확인 방법은 제안이며 실행 결과는 별도 검수 보고서에서 다룹니다.</footer>
 </main></body></html>`;
 }
 
@@ -179,7 +179,7 @@ async function main(argv) {
   if (logic !== undefined) {
     const study = standalone ? report : report.study;
     if (
-      !study?.sources?.[0]?.product ||
+      !(study?.sources?.[0]?.product || (study?.ui && study.sources?.length === 0)) ||
       logic?.schema !== 1 ||
       !Array.isArray(logic.sources) ||
       !logic.sources.length ||

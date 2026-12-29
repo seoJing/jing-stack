@@ -276,6 +276,8 @@ try {
           await page.locator('#raw').textContent(),
           await readFile(join(input, 'body.md'), 'utf8'),
         );
+        assert.ok(await page.locator('#raw').isEditable());
+        if (output && width === 1440) await page.screenshot({ path: join(output, 'pr-editor.png') });
         await page.keyboard.press('ArrowLeft');
         assert.ok(await page.locator('#preview').isVisible());
         await page.getByRole('button', { name: '어둡게' }).click();
@@ -292,6 +294,13 @@ try {
           assert.match(await page.locator('#copied').textContent(), /직접 복사/);
           assert.ok(await page.evaluate(() => window.getSelection().toString().length > 0));
         }
+        await page.getByRole('tab', { name: /Markdown/ }).click();
+        await page.getByLabel('PR 제목').fill('새 제목');
+        await page.locator('#raw').fill('## 새 본문');
+        await page.getByRole('tab', { name: '미리보기' }).click();
+        assert.equal(await page.locator('main > h1').innerText(), '새 제목');
+        assert.equal(await page.locator('#preview h2').innerText(), '새 본문');
+        assert.ok(await page.locator('#save').isEnabled());
       } else {
         assert.ok((await page.locator('nav a').count()) >= 2);
         if (width <= 390)

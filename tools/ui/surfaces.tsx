@@ -4,6 +4,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Bold,
+  Heading2,
+  Italic,
+  Link2,
+  List,
+  Quote,
+  Download,
   Check,
   ChevronDown,
   CircleDashed,
@@ -210,6 +217,25 @@ const shared = {
       <Moon aria-hidden className="dark:hidden" />
       <Sun aria-hidden className="hidden dark:block" />
       <span>어둡게</span>
+    </Button>
+  ),
+  format: (
+    <div className="format" role="group" aria-label="Markdown 서식">
+      {([
+        ['heading', '소제목', Heading2], ['bold', '굵게', Bold], ['italic', '기울임', Italic],
+        ['quote', '인용', Quote], ['code', '코드', CodeXml], ['link', '링크', Link2],
+        ['list', '글머리 기호', List], ['task', '체크리스트', ListCheck],
+      ] as const).map(([key, label, Icon]) => (
+        <Button key={key} type="button" variant="ghost" size="sm" data-format={key} aria-label={label} title={label}>
+          <Icon aria-hidden />
+        </Button>
+      ))}
+    </div>
+  ),
+  saveDraft: (
+    <Button type="button" variant="outline" size="sm" id="save" disabled>
+      <Download aria-hidden />
+      <span>수정본 다운로드</span>
     </Button>
   ),
   copy: (

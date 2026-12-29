@@ -54,15 +54,17 @@ const page = `<!doctype html>
 await output('workshop.template', page);
 const example = '../../skills/jing-search/examples/';
 const markup = feature(await read(example + 'baseline.mjs'), await read(example + 'LICENSE'));
-const js = (
-  await build({
-    entryPoints: [join(dir, 'feature.mjs')],
+async function bundle(file) {
+  const result = await build({
+    entryPoints: [join(dir, file)],
     bundle: true,
     minify: true,
     write: false,
     format: 'iife',
-  })
-).outputFiles[0].text.trim();
+  });
+  return result.outputFiles[0].text.trim();
+}
+const js = await bundle('feature.mjs');
 const hash = createHash('sha256').update(js).digest('base64');
 const animation = (await transform(await read('feature.css'), { loader: 'css', minify: true })).code.trim();
 await output(
@@ -79,3 +81,8 @@ await output(
   '../../skills/jing-stack/evidence/shadcn.json',
   JSON.stringify({ css: await styles(Object.values(parts).join('\n')), ...parts }, null, 2) + '\n',
 );
+const kit = '../../skills/jing-stack/';
+const license = await read(kit + 'upstream/marked/LICENSE');
+await output(kit + 'evidence/pr-editor.js', `/*! ${license} */
+${await bundle('pr-editor.mjs')}
+`);

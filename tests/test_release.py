@@ -17,6 +17,32 @@ FILES = (ROOT / 'tools/release-files.txt').read_text(encoding='utf-8').splitline
 
 
 class PackageInputs(unittest.TestCase):
+    def test_bundled_ui_hashes_and_repository_only_exclusions(self):
+        catalog = json.loads((ROOT / 'skills/jing-stack/upstreams.json').read_bytes())
+        for key in ('uipro', 'openui'):
+            entry = catalog[key]
+            self.assertRegex(entry['rev'], r'^[0-9a-f]{40}$')
+            base = f'skills/jing-stack/upstream/{key}/'
+            self.assertIn('LICENSE', entry['files'])
+            self.assertEqual({p[len(base):] for p in FILES if p.startswith(base)}, set(entry['files']))
+            for name, digest in entry['files'].items():
+                self.assertEqual(sha256((ROOT / base / name).read_bytes()).hexdigest(), digest)
+        self.assertNotIn('files', catalog['transitions'])
+        self.assertFalse(any(p.startswith('.agents/') or 'jing-integrate/' in p or 'menu-dropdown.md' in p for p in FILES))
+
+    def test_one_pinned_traffic_adapter_and_notice_without_an_extra_skill(self):
+        ref = json.loads((ROOT / 'skills/jing-stack/upstreams.json').read_bytes())['rae']
+        self.assertEqual(ref['repo'], 'kalil0321/reverse-api-engineer')
+        self.assertRegex(ref['rev'], r'^[0-9a-f]{40}$')
+        self.assertEqual(ref['license'], 'MIT')
+        self.assertRegex(ref['originalFiles']['src/reverse_api/isolation/traffic.py'], r'^[0-9a-f]{64}$')
+        base = 'skills/jing-stack/upstream/rae/'
+        self.assertEqual({p[len(base):] for p in FILES if p.startswith(base)}, {'traffic.py', 'LICENSE'})
+        for name in ('traffic.py', 'LICENSE'):
+            data = (ROOT / base / name).read_bytes()
+            self.assertEqual(sha256(data).hexdigest(), ref['files'][name])
+        self.assertEqual(sum(name.endswith('/SKILL.md') for name in FILES), 14)
+
     def test_local_manual_links_resolve_in_the_distributed_tree(self):
         for name in FILES:
             if not name.endswith('.md') or '/upstream/' in name:
@@ -92,6 +118,7 @@ class Bundles(unittest.TestCase):
                 self.assertEqual(len(names), len(rows))
                 self.assertCountEqual(source.namelist(), [*names, z.stem + '/CONTENTS.sha256'])
                 self.assertEqual(sum(p.endswith('/SKILL.md') for p in names), 14)
+                self.assertFalse(any('/.agents/skills/' in p or '/jing-integrate/' in p for p in source.namelist()))
                 self.assertFalse(
                     any(
                         set(PurePosixPath(p).parts)

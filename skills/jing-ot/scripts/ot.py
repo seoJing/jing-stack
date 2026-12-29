@@ -188,6 +188,11 @@ def suite():
         'service': ['jing-search/scripts/'+name for name in
                     ('discover.py','follow.py','feature.py','slice.mjs','trace.py')]
                    + ['jing-search/service.md', 'jing-stack/upstream/rea/feature.mjs', 'jing-stack/upstream/rea/LICENSE'],
+        'traffic': ['jing-stack/upstream/rae/traffic.py', 'jing-stack/upstream/rae/LICENSE',
+                    'jing-stack/evidence/observe.mjs', 'jing-stack/evidence/public-ux.mjs'],
+        'ui': ['jing-search/scripts/ui.py', 'jing-stack/evidence/ui-reference.mjs', 'jing-stack/upstreams.json']
+              + ['jing-stack/upstream/' + name for name in
+                 ('uipro/core.py','uipro/ux-guidelines.csv','uipro/LICENSE','openui/controls.html','openui/LICENSE')],
         'voice': ['jing-blog/scripts/voice.py'],
         'reports': ['jing-stack/evidence/'+name for name in
                     ('preview.mjs','preview.css','ui.mjs','shadcn.json','review-report.mjs','review.css','study.mjs')]

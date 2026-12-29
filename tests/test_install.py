@@ -18,7 +18,7 @@ class Install(unittest.TestCase):
         return subprocess.run(
             [sys.executable, '-I', '-B', source / 'install.py', *args],
             cwd=home,
-            env=dict(os.environ, CODEX_HOME=home),
+            env=dict(os.environ, CODEX_HOME=str(home)),
             capture_output=True,
         )
 
@@ -44,6 +44,17 @@ class Install(unittest.TestCase):
             feature = root / 'jing-search/scripts/feature.py'
             example = root / 'jing-search/examples/draftmancer.json'
             self.assertTrue((root / 'jing-stack/upstream/rea/LICENSE').is_file())
+            for name in ('traffic.py', 'LICENSE'):
+                path = Path('jing-stack/upstream/rae') / name
+                self.assertEqual((root / path).read_bytes(), (ROOT / 'skills' / path).read_bytes())
+            for name in ('observe.mjs', 'public-ux.mjs', 'ui-reference.mjs'):
+                self.assertTrue((root / 'jing-stack/evidence' / name).is_file())
+            ui = subprocess.check_output(
+                [sys.executable, '-I', '-B', '-S', feature.with_name('ui.py'), '--gap', 'narrow', 'empty'],
+                cwd=home, timeout=10,
+            )
+            self.assertEqual(json.loads(ui)['references']['narrow']['ux'][0]['No'], '71')
+            self.assertFalse((root / 'jing-integrate').exists())
             if shutil.which('node'):
                 plan = subprocess.check_output(
                     [sys.executable, '-I', '-B', '-S', feature, example, '--focus', 'origin', '--plan'],
@@ -66,7 +77,7 @@ class Install(unittest.TestCase):
                 self.assertEqual((stack.parent / link).resolve(), root / name / 'SKILL.md')
             for doc in root.glob('*/SKILL.md'):
                 for link in re.findall(r'\]\(([^)]+)\)', doc.read_text(encoding='utf-8')):
-                    target = (doc.parent / link).resolve()
+                    target = (doc.parent / link.partition('#')[0]).resolve()
                     self.assertTrue(target.is_relative_to(root) and target.is_file(), (doc, link))
 
     def test_install_instructions_cover_the_same_skills(self):
@@ -105,7 +116,7 @@ class Install(unittest.TestCase):
             stale.write_text('old')
             check = self.run_install(home, ROOT, '--check')
             self.assertEqual(check.returncode, 1)
-            self.assertEqual(json.loads(check.stdout)['changed'], ['jing-stack/evidence/review-report.mjs'])
+            self.assertEqual(json.loads(check.stdout)['changed'], [str(stale.relative_to(Path(home) / 'skills'))])
             self.assertEqual(stale.read_text(), 'old')
 
     def test_explicit_update_backs_up_old_suite_and_preserves_preferences(self):
@@ -140,7 +151,12 @@ class Install(unittest.TestCase):
             home = Path(home)
             other = home / 'other'
             other.mkdir()
-            (home / 'skills').symlink_to(other, target_is_directory=True)
+            try:
+                (home / 'skills').symlink_to(other, target_is_directory=True)
+            except OSError as exc:
+                if getattr(exc, 'winerror', None) == 1314:
+                    self.skipTest('Windows requires permission to create the test symlink')
+                raise
             self.assertNotEqual(self.run_install(home, ROOT, '--update').returncode, 0)
             self.assertEqual(list(other.iterdir()), [])
             (home / 'skills').unlink()

@@ -78,6 +78,7 @@ skills/jing-search/scripts/feature.py
 skills/jing-search/scripts/follow.py
 skills/jing-search/scripts/slice.mjs
 skills/jing-search/scripts/trace.py
+skills/jing-search/scripts/ui.py
 skills/jing-search/service.md
 skills/jing-setup/SKILL.md
 skills/jing-setup/agents/openai.yaml
@@ -90,11 +91,14 @@ skills/jing-stack/agents/openai.yaml
 skills/jing-stack/evidence/README.md
 skills/jing-stack/evidence/demo.html
 skills/jing-stack/evidence/index.mjs
+skills/jing-stack/evidence/observe.mjs
 skills/jing-stack/evidence/package-lock.json
 skills/jing-stack/evidence/package.json
 skills/jing-stack/evidence/preview.css
 skills/jing-stack/evidence/preview.mjs
 skills/jing-stack/evidence/preview.test.mjs
+skills/jing-stack/evidence/public-ux.mjs
+skills/jing-stack/evidence/public-ux.test.mjs
 skills/jing-stack/evidence/reticle.mjs
 skills/jing-stack/evidence/review-report.mjs
 skills/jing-stack/evidence/review-report.test.mjs
@@ -102,6 +106,7 @@ skills/jing-stack/evidence/review.css
 skills/jing-stack/evidence/shadcn.json
 skills/jing-stack/evidence/smoke.test.mjs
 skills/jing-stack/evidence/study.mjs
+skills/jing-stack/evidence/ui-reference.mjs
 skills/jing-stack/evidence/ui.mjs
 skills/jing-stack/gate/README.md
 skills/jing-stack/gate/ocr_gate.py
@@ -123,6 +128,8 @@ skills/jing-stack/upstream/ecc/skills/coding-standards/GUIDE.md
 skills/jing-stack/upstream/ecc/skills/verification-loop/GUIDE.md
 skills/jing-stack/upstream/marked/LICENSE
 skills/jing-stack/upstream/marked/marked.mjs
+skills/jing-stack/upstream/openui/LICENSE
+skills/jing-stack/upstream/openui/controls.html
 skills/jing-stack/upstream/pstack/pstack/LICENSE
 skills/jing-stack/upstream/pstack/pstack/skills/how/GUIDE.md
 skills/jing-stack/upstream/pstack/pstack/skills/ketchup-video/GUIDE.md
@@ -131,11 +138,16 @@ skills/jing-stack/upstream/pstack/pstack/skills/sharpen/GUIDE.md
 skills/jing-stack/upstream/pstack/pstack/skills/teach/GUIDE.md
 skills/jing-stack/upstream/pstack/pstack/skills/unslop/GUIDE.md
 skills/jing-stack/upstream/pstack/pstack/skills/why/GUIDE.md
+skills/jing-stack/upstream/rae/LICENSE
+skills/jing-stack/upstream/rae/traffic.py
 skills/jing-stack/upstream/rea/LICENSE
 skills/jing-stack/upstream/rea/feature.mjs
 skills/jing-stack/upstream/shadcn/LICENSE
 skills/jing-stack/upstream/shadcn/lucide-react-LICENSE
 skills/jing-stack/upstream/shadcn/tailwindcss-LICENSE
+skills/jing-stack/upstream/uipro/LICENSE
+skills/jing-stack/upstream/uipro/core.py
+skills/jing-stack/upstream/uipro/ux-guidelines.csv
 skills/jing-stack/upstreams.json
 skills/jing-stack/version.txt
 skills/jing-verify/SKILL.md

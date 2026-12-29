@@ -22,12 +22,16 @@ node --test tests/services.test.mjs
 python3 -B -m unittest discover -s skills/jing-stack/gate -v
 python3 -I -B tools/demo.py "$D/demo"
 npm ci --ignore-scripts --no-audit --no-fund --prefix skills/jing-stack/evidence
+node --test skills/jing-stack/evidence/public-ux.test.mjs
+JING_TEST_LOCAL_UI=1 python3 -B -m unittest discover -s tests -p test_services.py -k loopback -k openui -v
 JING_STACK_EVIDENCE_DIR="$D/video" npm test --prefix skills/jing-stack/evidence
 node tools/check-demo.mjs "$D/demo" "$D/screens"
 npm ci --ignore-scripts --no-audit --no-fund --prefix tools/ui
 npm run check --prefix tools/ui
 python3 -I -B tools/build_release.py "$D/release"
 ```
+
+브라우저 검사는 모의 HTTPS 페이지의 0건·관찰 불가와 보고서 인계, 루프백 앱에서 단일 클릭과 REA 구간, 오프라인 Open UI 예제의 선택 표시와 팝오버를 확인합니다. 녹화 도구는 필요 없습니다. 일반 테스트에서는 Transitions.dev 원문 대신 합성 입력으로 무료 여부와 무결성 검사를 확인합니다. 원본 동작을 확인할 때만 [공개 CSS 조회](../skills/jing-search/service.md#조작부와-영향-영역)를 선택하세요.
 
 `tools/build_release.py`는 `tools/release-files.txt`에 명시된 소스, 파생 메타데이터, 빌드 중 생성한 예제만 포함합니다. 저장소의 `demo/`와 새로 생성한 예제의 파일명 또는 내용이 다르면 빌드를 중단합니다. [UI 개발 안내](../tools/ui/README.md)에 따라 화면을 갱신한 뒤 위에서 만든 `"$D/demo"`와 `demo/`를 `diff -qr demo "$D/demo"`로 비교하세요. 의도한 변경만 검토해 반영하고, 새 파일은 목록에 정렬해 추가하세요. 공개 실습 캡처에는 개인 브라우저나 실제 검토 자료를 사용하지 않습니다.
 

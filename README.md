@@ -6,7 +6,8 @@ Python 3.9+ / Codex (`$CODEX_HOME`, 기본값 `~/.codex`) / macOS·Linux (Window
 
 - [Quick Start](#quick-start)
 - [Demos (설치 없이 확인)](#demos)
-- [Skills (14)](#skills)
+- [Skills (15)](#skills)
+- [Frontend Harness](#frontend-harness)
 - [Workflow](#workflow)
 - [OCR & PR Gate](#ocr--pr-gate)
 - [Local Verification](#local-verification)
@@ -42,7 +43,7 @@ python3 -I -B install.py --restore suite-ID
 
 ```text
 https://github.com/seoJing/jing-stack 의 AGENTS.md와 skills/jing-ot/SKILL.md를 먼저 읽어 줘.
-$skill-installer로 install.py의 SKILLS에 적힌 14개를 같은 커밋에서 설치해 줘.
+$skill-installer로 install.py의 SKILLS에 적힌 15개를 같은 커밋에서 설치해 줘.
 이미 설치한 버전이 있으면 먼저 차이를 보여 줘. 내 설정은 그대로 둬.
 ```
 
@@ -68,6 +69,7 @@ $skill-installer로 install.py의 SKILLS에 적힌 14개를 같은 커밋에서 
 | [$jing-stack](skills/jing-stack/SKILL.md) | 요청한 단계만 연결하고 최종 결과 전달 |
 | [$jing-plan](skills/jing-plan/SKILL.md) | 증상 재현, 원인 가설, 사양·대안 비교, 완료 조건 정의 |
 | [$jing-search](skills/jing-search/SKILL.md) | 실제 서비스 동작·성능 관찰, 호출부·분기·테스트 대조 |
+| [$jing-harness](skills/jing-harness/SKILL.md) | 기존 하네스 진단, 하네스가 없는 프론트엔드 레포에 팀 컨벤션과 검증 절차 연결 |
 | [$jing-build](skills/jing-build/SKILL.md) | 재현 및 구현 |
 | [$jing-simplify](skills/jing-simplify/SKILL.md) | 중복 상태와 불필요한 추상화 검토 |
 | [$jing-verify](skills/jing-verify/SKILL.md) | 완료 조건별 관찰/미확인, 로컬 테스트와 원격 CI 구분 |
@@ -75,10 +77,24 @@ $skill-installer로 install.py의 SKILLS에 적힌 14개를 같은 커밋에서 
 | [$jing-review](skills/jing-review/SKILL.md) | 로컬 검토 또는 승인된 범위 내 독립 검토·수정 반복 |
 | [$jing-ship](skills/jing-ship/SKILL.md) | PR 제목·본문 미리보기 편집, 승인된 PR 게시 |
 | [$jing-blog](skills/jing-blog/SKILL.md) | 본인 글 1~3편의 문체와 사례를 반영한 Markdown·HTML 작성 |
-| [$jing-learn](skills/jing-learn/SKILL.md) | 동일 입력으로 구현 방식 비교 |
+| [$jing-learn](skills/jing-learn/SKILL.md) | 동일 입력으로 구현 방식 비교, 스터디 실습 범위 정리 |
 | [$jing-retro](skills/jing-retro/SKILL.md) | 작업 회고와 다음 판단 기준 정리 |
 | [$jing-setup](skills/jing-setup/SKILL.md) | 도구 및 연결 문제 진단 |
 | [$jing-ot](skills/jing-ot/SKILL.md) | 초기 환경 진단, 모드 선택, 선호 설정 저장 |
+
+## Frontend Harness
+
+팀의 하네스가 있으면 **그 방식을 우선합니다**. 일반 개발 요청에는 하네스를 만들지 않습니다. 아직 없다면 아래처럼 요청하세요.
+
+```text
+$jing-harness 이 프론트엔드 레포의 지침과 검증 명령만 진단해 줘.
+$jing-harness 하네스가 없으면 docs/conventions.md를 기준으로 만들어 줘.
+$jing-stack 하네스가 없으면 기존 구조를 유지하고 공용 기본값으로 구축해 줘.
+```
+
+Git과 Node.js 20+만 있으면 됩니다. 생성한 저장소는 Jing Stack 없이도 `AGENTS.md`에서 구현·검증·PR·리뷰·학습 절차로 연결됩니다. 팀 문서는 원본을 참조하고 외부 자료는 공유 가능한 요약만 반영합니다. 별도 문서가 없으면 현행 설정과 코드에 맞춰 공용 기본값을 적용합니다.
+
+[작동 방식과 한계](docs/frontend-harness.md) · [연구 근거와 평가](docs/harness-research.md) · [하네스 단독판과 배포 검증](docs/release.md)
 
 ## Workflow
 
@@ -151,7 +167,7 @@ node --test tests/services.test.mjs
 
 ## Maintainer: Upstream Check
 
-배포·설치 대상 14개에 포함되지 않는 개발 저장소 전용 스킬(`.agents/skills/jing-integrate`)입니다.
+배포·설치 대상 15개에 포함되지 않는 개발 저장소 전용 스킬(`.agents/skills/jing-integrate`)입니다.
 
 ```bash
 python3 -I -B .agents/skills/jing-integrate/scripts/upstreams.py list

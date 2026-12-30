@@ -29,7 +29,7 @@ class Install(unittest.TestCase):
             root = Path(home) / 'skills'
             expected = (
                 'jing-ot jing-setup jing-stack jing-plan jing-search jing-build jing-simplify '
-                'jing-verify jing-evidence jing-review jing-ship jing-learn jing-retro jing-blog'
+                'jing-verify jing-evidence jing-review jing-ship jing-learn jing-retro jing-blog jing-harness'
             ).split()
             self.assertCountEqual([p.parent.name for p in root.rglob('SKILL.md')], expected)
             for name in expected:
@@ -106,7 +106,7 @@ class Install(unittest.TestCase):
         with TemporaryDirectory() as home:
             result = self.run_install(home, ROOT, '--check')
             self.assertEqual(result.returncode, 1, result.stderr)
-            self.assertEqual(len(json.loads(result.stdout)['missing']), 14)
+            self.assertEqual(len(json.loads(result.stdout)['missing']), 15)
             self.assertEqual(list(Path(home).iterdir()), [])
             self.assertEqual(self.run_install(home).returncode, 0)
             check = self.run_install(home, ROOT, '--check')
@@ -129,6 +129,7 @@ class Install(unittest.TestCase):
             old = home / 'skills/jing-stack/evidence/review-report.mjs'
             old.write_text('custom')
             (home / 'skills/jing-blog').rename(home / 'not-installed')
+            (home / 'skills/jing-harness').rename(home / 'not-installed-yet')
             other = home / 'skills/other'
             other.mkdir()
             update = self.run_install(home, ROOT, '--update')
@@ -145,6 +146,29 @@ class Install(unittest.TestCase):
             self.assertFalse((home / 'skills/jing-blog').exists())
             self.assertTrue(other.exists())
             self.assertEqual(prefs.read_text(), 'my settings')
+
+    def test_fourteen_skill_upgrade_runs_installed_generator_and_restores_legacy(self):
+        with TemporaryDirectory() as home:
+            home = Path(home)
+            self.assertEqual(self.run_install(home).returncode, 0)
+            harness = home / 'skills/jing-harness'
+            harness.rename(home / 'removed')
+            updated = self.run_install(home, ROOT, '--update')
+            self.assertEqual(updated.returncode, 0, updated.stderr)
+            self.assertEqual(json.loads(updated.stdout)['installed'], 15)
+            if shutil.which('git') and shutil.which('node'):
+                repo = home / 'frontend'
+                repo.mkdir()
+                subprocess.run(['git', 'init', '-q'], cwd=repo, check=True)
+                (repo / 'index.html').write_text('<main>test</main>')
+                result = subprocess.check_output(['node', harness / 'scripts/create.mjs', 'apply'], cwd=repo)
+                self.assertEqual(json.loads(result)['status'], 'created')
+                self.assertTrue((repo / '.agent/scripts/harness.mjs').is_file())
+            backup = Path(json.loads(updated.stdout)['backup'])
+            restored = self.run_install(home, ROOT, '--restore', backup.name)
+            self.assertEqual(restored.returncode, 0, restored.stderr)
+            self.assertFalse(harness.exists())
+            self.assertTrue((home / 'skills/jing-blog/SKILL.md').exists())
 
     def test_unknown_collisions_and_symlink_targets_are_never_replaced(self):
         with TemporaryDirectory() as home:

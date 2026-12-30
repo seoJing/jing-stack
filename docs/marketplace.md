@@ -17,6 +17,7 @@ codex plugin list --marketplace jing-local --json
 
 ```text
 $jing-search 현업에서 이 요구를 어떻게 다루는지 호출부부터 테스트까지 확인하고 필요한 부분만 골라 줘.
+$jing-harness 지침만 확인해 줘. 기존 하네스가 없으면 어떤 구성이 적합할지 알려 줘.
 $jing-ship 지금 변경의 PR 미리보기만 HTML로 보여 줘.
 ```
 

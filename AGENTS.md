@@ -2,8 +2,8 @@
 
 설치 요청을 받으면 먼저 [OT](skills/jing-ot/SKILL.md)와 [설치 방법](README.md)을 읽는다. 설치와 저장소 개발을 구분한다. 분석·기여 요청만으로 현재 Codex 설치본이나 설정을 바꾸지 않는다.
 
-- **설치**할 때는 `install.py`의 `SKILLS`에 적힌 14개를 같은 리비전에서 가져온다. 로컬 배포본은 `python3 -I -B install.py`, Windows는 `py -3 -I -B install.py`를 쓴다. GitHub 설치를 명시했다면 `$skill-installer`에 `skills/이름` 전체를 한 버전으로 지정한다. 플러그인 방식과 개별 스킬 설치를 섞지 않는다. `GUIDE.md`는 참고 자료다.
-- 동명 폴더가 있으면 먼저 `--check`로 비교한다. 사용자가 업데이트를 요청한 경우에만 `--update`로 기존 묶음을 백업하고 교체한다. `--restore`에는 해당 사용자가 선택한 백업 이름만 쓴다. `--check`와 14개 `SKILL.md`·`agents/openai.yaml`을 확인한다.
+- **설치**할 때는 `install.py`의 `SKILLS`에 적힌 15개를 같은 리비전에서 가져온다. 로컬 배포본은 `python3 -I -B install.py`, Windows는 `py -3 -I -B install.py`를 쓴다. GitHub 설치를 명시했다면 `$skill-installer`에 `skills/이름` 전체를 한 버전으로 지정한다. 플러그인 방식과 개별 스킬 설치를 섞지 않는다. `GUIDE.md`는 참고 자료다.
+- 동명 폴더가 있으면 먼저 `--check`로 비교한다. 사용자가 업데이트를 요청한 경우에만 `--update`로 기존 묶음을 백업하고 교체한다. `--restore`에는 해당 사용자가 선택한 백업 이름만 쓴다. `--check`와 15개 `SKILL.md`·`agents/openai.yaml`을 확인한다.
 - 설치만 요청했다면 `$jing-ot`를 다음 입력으로 안내한다. 설정까지 요청했다면 새 OT의 읽기 전용 진단부터 시작한다. 도구 설치, 선호 저장, 모델 호출, 문서 접근, 프로젝트 변경, 외부 게시 권한은 별개다. 하나의 리뷰 범위 안에서 같은 지적 수정에 대한 승인을 반복하지 않는다.
 - **기여**할 때는 README의 테스트를 실행한다. 실계정 대신 임시 HOME, Git 저장소와 테스트용 CLI를 쓴다. 배포 대상 변경 시 `tools/release-files.txt`와 테스트를 갱신한다. 사용자의 원문·문체·설정·검토 기록·스크린샷은 배포본에 넣지 않는다.
 - **공개 예제**는 `tools/demo.py`로 새 폴더에 생성한 뒤 `demo/`와 비교한다. 실습 입력 또는 UI를 변경한 경우 [배포 안내](docs/release.md)를 따라 변경된 결과물도 함께 갱신한다. `docs/assets/`의 실습 화면은 격리된 브라우저에서 공개 예제만 캡처한다.

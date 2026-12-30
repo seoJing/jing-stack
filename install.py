@@ -27,9 +27,15 @@ SKILLS = (
     'jing-learn',
     'jing-retro',
     'jing-blog',
+    'jing-harness',
 )
 IGNORE = shutil.ignore_patterns('node_modules', '__pycache__', '.*', '*.pyc', '*.log', '*.zip')
-EDITIONS = ({'jing-ot', 'jing-stack'}, set(SKILLS) - {'jing-blog'}, set(SKILLS))
+EDITIONS = (
+    {'jing-ot', 'jing-stack'},
+    set(SKILLS) - {'jing-blog', 'jing-harness'},
+    set(SKILLS) - {'jing-harness'},
+    set(SKILLS),
+)
 
 
 def validate(folder, names):

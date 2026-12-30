@@ -1,4 +1,4 @@
-"""Build two offline, versioned ZIPs from a reviewed list. Never reads git status or uploads."""
+"""Build the suite ZIPs or a standalone frontend harness. Never reads git status or uploads."""
 
 import argparse
 import hashlib
@@ -164,7 +164,34 @@ def archive(output, name, entries):
     return path
 
 
-def build(output):
+def standalone_harness(data, version):
+    """Portable skill, usage and behavioral tests. Keep the suite's other skills and demo out."""
+    selected = {name: body for name, body in data.items() if name.startswith('skills/jing-harness/')
+                or name in {'docs/frontend-harness.md', 'docs/harness-research.md', 'docs/harness-evals.md',
+                            'tests/test_harness.py'}}
+    selected['README.md'] = (
+        f'# Jing Harness {version}\n\n'
+        'Git과 Node.js 20+만으로 프론트엔드 저장소에 작업·검증 절차를 구성합니다.\n\n'
+        '[사용법](docs/frontend-harness.md) · [설계와 평가](docs/harness-research.md)\n\n'
+        '## 처음 실행하기\n\n'
+        '전체 Jing Stack이 있다면 중복 설치하지 마세요. 단독으로 쓰려면 대상 저장소 **밖에** 압축을 풉니다. '
+        '이 README가 있는 폴더에서 아래 경로를 실제 대상 Git 루트로 바꿔 실행하세요.\n\n'
+        '```sh\nH="$PWD/skills/jing-harness/scripts/create.mjs"\ncd /path/to/frontend-repo\n'
+        'node "$H" plan\n```\n\n'
+        '`existing`이면 표시된 팀 지침을 따릅니다. `missing`이고 구축을 요청받은 경우에만 '
+        '같은 인자로 `node "$H" apply`를 실행하세요. 팀 문서가 있으면 두 명령 모두 '
+        '`--conventions "docs/팀 규약.md"`를 추가합니다. '
+        '[스킬 마지막 단계](skills/jing-harness/SKILL.md)에 따라 실제 호출부와 검증 명령을 연결하세요.\n\n'
+        '## 검증\n\n'
+        '압축을 푼 루트에서 `shasum -a 256 -c CONTENTS.sha256` 또는 `sha256sum -c CONTENTS.sha256`으로 '
+        '내부 파일을 대조하세요. 발행자 확인은 별도입니다. [재현 방법](docs/harness-research.md)으로 '
+        '제품과 분리된 임시 저장소에서 동작을 검증할 수 있습니다.\n\n'
+        '공개 및 상업적 재배포 조건은 프로젝트 소유자가 결정합니다.\n'
+    ).encode('utf-8')
+    return selected
+
+
+def build(output, harness_only=False):
     data, manifest, version = read_sources()
     output = output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -173,12 +200,15 @@ def build(output):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         stage = Path(tmp) / 'release'
         stage.mkdir(mode=0o700)
-        examples = {p: b for p, b in data.items() if p.startswith('demo/')}
-        demo = offline_demo(Path(tmp) / 'demo', examples)
-        files = [
-            archive(stage, 'jing-stack-' + version, data),
-            archive(stage, 'jing-stack-marketplace-' + version, {**marketplace(data, manifest), **demo}),
-        ]
+        if harness_only:
+            files = [archive(stage, 'jing-harness-' + version, standalone_harness(data, version))]
+        else:
+            examples = {p: b for p, b in data.items() if p.startswith('demo/')}
+            demo = offline_demo(Path(tmp) / 'demo', examples)
+            files = [
+                archive(stage, 'jing-stack-' + version, data),
+                archive(stage, 'jing-stack-marketplace-' + version, {**marketplace(data, manifest), **demo}),
+            ]
         summary = checksums({p.name: p.read_bytes() for p in files})
         (stage / 'SHA256SUMS').write_bytes(summary)
         os.rename(stage, output)
@@ -188,7 +218,9 @@ def build(output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='new output directory')
+    parser.add_argument('--harness-only', action='store_true', help='build the portable frontend skill alone')
+    args = parser.parse_args()
     try:
-        build(parser.parse_args().output)
+        build(args.output, args.harness_only)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
         sys.exit(f'Release stopped: {exc}')

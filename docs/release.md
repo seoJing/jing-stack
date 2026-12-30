@@ -2,6 +2,12 @@
 
 일반 ZIP은 설치기와 개발 도구를 포함합니다. [마켓플레이스 ZIP](marketplace.md)은 별도 카탈로그 아래 같은 스킬과 플러그인용 메타데이터를 넣습니다. 양쪽의 `demo/`는 빌드 시 격리해 생성한 실습 결과입니다. 둘 중 하나만 설치하세요. 플러그인 규격은 [OpenAI의 패키징 안내](https://developers.openai.com/plugins/build/plugins)를 기준으로 작성했습니다.
 
+## 프론트엔드 하네스 단독판
+
+`python3 -I -B tools/build_release.py --harness-only "$D/frontend"`로 별도 폴더에 단독 ZIP과 체크섬을 만듭니다. 기본 두 ZIP에는 같은 `jing-harness`가 들어 있습니다. 단독판은 생성 스킬, 사용법, 연구 근거, 독립 검사만 담습니다. 다른 스킬·도구·계정·데모를 실행할 필요가 없습니다. [사용법](frontend-harness.md)에서 생성과 프로젝트별 보완을 구분합니다.
+
+압축을 푼 루트에서 `python3 -B -m unittest discover -s tests -p test_harness.py -v`를 실행하면 임시 저장소들로 검증합니다. 일반 사용에는 Python이 필요하지 않습니다. 공개·상업적 재배포 조건과 문의 경로는 프로젝트 소유자가 별도로 결정합니다.
+
 ## 받은 사람이 확인할 것
 
 GitHub의 **Code → Download ZIP**은 저장소의 소스 사본입니다. `demo/`와 `install.py`를 바로 사용할 수 있습니다. 아래의 두 체크섬 파일은 `tools/build_release.py`로 만든 배포본에만 있습니다.

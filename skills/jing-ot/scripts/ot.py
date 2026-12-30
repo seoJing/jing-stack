@@ -193,6 +193,10 @@ def suite():
         'ui': ['jing-search/scripts/ui.py', 'jing-stack/evidence/ui-reference.mjs', 'jing-stack/upstreams.json']
               + ['jing-stack/upstream/' + name for name in
                  ('uipro/core.py','uipro/ux-guidelines.csv','uipro/LICENSE','openui/controls.html','openui/LICENSE')],
+        'harness': ['jing-harness/scripts/create.mjs'] +
+                   ['jing-harness/assets/' + key + '.mjs' for key in ('repository', 'harness', 'harness.test')] +
+                   ['jing-harness/assets/' + key + '.md.in' for key in
+                    ('entry', 'project', 'conventions', 'verification', 'evidence', 'work', 'verify', 'pr', 'review', 'learn')],
         'voice': ['jing-blog/scripts/voice.py'],
         'reports': ['jing-stack/evidence/'+name for name in
                     ('preview.mjs','preview.css','ui.mjs','shadcn.json','review-report.mjs','review.css','study.mjs')]

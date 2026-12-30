@@ -41,7 +41,7 @@ class PackageInputs(unittest.TestCase):
         for name in ('traffic.py', 'LICENSE'):
             data = (ROOT / base / name).read_bytes()
             self.assertEqual(sha256(data).hexdigest(), ref['files'][name])
-        self.assertEqual(sum(name.endswith('/SKILL.md') for name in FILES), 14)
+        self.assertEqual(sum(name.endswith('/SKILL.md') for name in FILES), 15)
 
     def test_local_manual_links_resolve_in_the_distributed_tree(self):
         for name in FILES:
@@ -100,6 +100,39 @@ class Bundles(unittest.TestCase):
                 raise AssertionError(result.stderr)
         cls.zips = sorted((cls.root / 'a').glob('*.zip'))
 
+    def test_standalone_skill_has_no_suite_runtime_and_bootstraps_a_git_root(self):
+        output = self.root / 'standalone'
+        subprocess.run([sys.executable, '-I', '-B', ROOT / 'tools/build_release.py', '--harness-only', output],
+                       check=True, capture_output=True, env=self.env, cwd=self.root)
+        archive, = output.glob('*.zip')
+        with ZipFile(archive) as bundle:
+            names = [name.removeprefix(archive.stem + '/') for name in bundle.namelist()]
+            self.assertEqual([n for n in names if n.endswith('/SKILL.md')], ['skills/jing-harness/SKILL.md'])
+            self.assertFalse(any(n.startswith(('skills/jing-stack/', 'demo/', '.agents/')) for n in names))
+            self.assertIn('tests/test_harness.py', names)
+            self.assertIn('docs/harness-evals.md', names)
+            bundle.extractall(self.root)
+        project = self.root / archive.stem
+        for name in names:
+            if not name.endswith('.md'):
+                continue
+            body = (project / name).read_text(encoding='utf-8')
+            for link in re.findall(r'\]\(([^) \n]+)\)', body):
+                if link.startswith(('https://', 'http://', '#')):
+                    continue
+                target = ((project / name).parent / link.partition('#')[0]).resolve()
+                self.assertTrue(target.is_relative_to(project) and target.is_file(), (name, link))
+        tool = project / 'skills/jing-harness/scripts/create.mjs'
+        repo = self.root / 'try-it'
+        repo.mkdir()
+        subprocess.run(['git', 'init', '-q'], cwd=repo, env=self.env, check=True)
+        (repo / 'index.html').write_text('<main>sample</main>')
+        result = json.loads(subprocess.check_output(['node', tool, 'apply'], cwd=repo, env=self.env))
+        self.assertEqual(result['status'], 'created')
+        check = ['node', '.agent/scripts/harness.mjs']
+        self.assertEqual(json.loads(subprocess.check_output(check, cwd=repo, env=self.env))['issues'], [])
+        self.assertEqual(json.loads(subprocess.check_output(['node', tool, 'apply'], cwd=repo, env=self.env))['created'], [])
+
     def test_rebuild_identical_and_checksums_complete(self):
         self.assertEqual(len(self.zips), 2)
         records = (self.root / 'a/SHA256SUMS').read_text().splitlines()
@@ -117,7 +150,7 @@ class Bundles(unittest.TestCase):
                     names.add(item)
                 self.assertEqual(len(names), len(rows))
                 self.assertCountEqual(source.namelist(), [*names, z.stem + '/CONTENTS.sha256'])
-                self.assertEqual(sum(p.endswith('/SKILL.md') for p in names), 14)
+                self.assertEqual(sum(p.endswith('/SKILL.md') for p in names), 15)
                 self.assertFalse(any('/.agents/skills/' in p or '/jing-integrate/' in p for p in source.namelist()))
                 self.assertFalse(
                     any(

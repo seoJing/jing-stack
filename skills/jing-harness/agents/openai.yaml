@@ -1,0 +1,4 @@
+interface:
+  display_name: "jing-harness"
+  short_description: "팀 규칙을 먼저 확인하고 하네스 없는 프론트엔드 레포에 작업과 검증 절차를 구성"
+  default_prompt: "$jing-harness 이 프론트엔드 레포에 하네스가 없으면 기존 구조와 팀 컨벤션에 맞게 만들어 줘."

@@ -10,11 +10,11 @@
 | REA | [인접 목록](https://github.com/morluto/rea/blob/bf7edeb7805e5867ae9feb9f92fb9cdd7554e7c7/src/domain/javascript/javascriptFeatureGraphIndex.ts#L63-L90) · [탐색](https://github.com/morluto/rea/blob/bf7edeb7805e5867ae9feb9f92fb9cdd7554e7c7/src/domain/javascript/javascriptFeatureTraversal.ts#L23-L77) · [MIT 고지](skills/jing-stack/upstream/rea/LICENSE) | 두 함수를 독립 ES 모듈로 옮기고 그래프 캐시를 제거했습니다. 선택적 중단점을 추가했습니다. |
 | Draftmancer | [원본 함수](https://github.com/Senryoku/Draftmancer/blob/d11708ad5adbef3117c5a053e114796e08725e21/client/src/helper.ts#L215-L228) · [MIT 고지](skills/jing-search/examples/LICENSE) | 카드 위치 계산을 [실습용 모듈](skills/jing-search/examples/baseline.mjs)로 옮겼습니다. 좌표계·대칭 각도를 조정하고 수령 예시는 별도로 작성했습니다. |
 | Cursor pstack 가이드 | [고정 버전](https://github.com/cursor/plugins/tree/e58dd043600587dbaf58ba315e7f2b38373eeb43/pstack) · [MIT 고지](skills/jing-stack/upstream/pstack/pstack/LICENSE) | 개발과 검증 방식 참고 |
-| ECC 가이드 | [고정 버전](https://github.com/affaan-m/ECC/tree/3f14a103a8694e51c1df9a806217a6d0b5f7a6f7) · [MIT 고지](skills/jing-stack/upstream/ecc/LICENSE) | 코딩 규칙과 검증 방식 참고 |
+| ECC 가이드 | [고정 버전](https://github.com/affaan-m/ECC/tree/b5aa19e15c8fd370319ea22f8d1104d42aa0af34) · [MIT 고지](skills/jing-stack/upstream/ecc/LICENSE) | 코딩 규칙 및 검증 가이드 발췌(21–44, 216–232행). 로컬 명령과 환경별 증거만 참고하며 도구 설치 예시는 제외했습니다. |
 | shadcn/ui | [고정 버전](https://github.com/shadcn-ui/ui/tree/b37b8de86abf8da35698ac8a0249118959330ed6/apps/v4/registry/new-york-v4/ui) · [MIT 고지](skills/jing-stack/upstream/shadcn/LICENSE) | 빌드용 컴포넌트 6개와 정적 HTML |
 | Lucide | [ISC 및 MIT 고지](skills/jing-stack/upstream/shadcn/lucide-react-LICENSE) | 정적 아이콘 |
 | Tailwind CSS | [MIT 고지](skills/jing-stack/upstream/shadcn/tailwindcss-LICENSE) | 정적 CSS |
-| Marked 18.0.11 | [배포 파일](https://registry.npmjs.org/marked/-/marked-18.0.11.tgz) · [전체 고지](skills/jing-stack/upstream/marked/LICENSE) | npm 패키지의 `lib/marked.esm.js`를 `marked.mjs`로 보관해 로컬 Markdown 렌더링에 사용 |
+| Marked 18.4.5 | [배포 파일](https://registry.npmjs.org/marked/-/marked-18.4.5.tgz) · [전체 고지](skills/jing-stack/upstream/marked/LICENSE) | npm 패키지의 `lib/marked.esm.js`를 `marked.mjs`로 보관해 로컬 Markdown 렌더링에 사용 |
 
 Transitions.dev © 2026 Jakub Antalik의 [무료 Menu dropdown](https://github.com/Jakubantalik/transitions.dev/blob/cc33d357f8b58122b30d722fd08468a16ca30716/transitions/menu-dropdown.md#L14-L71)은 [저장소의 별도 조건](https://github.com/Jakubantalik/transitions.dev/blob/cc33d357f8b58122b30d722fd08468a16ca30716/LICENSE)과 [공식 약관](https://transitions.dev/terms.html)을 따릅니다. 도구의 MIT 조건을 전환 예제에 적용하지 않습니다. 원문·CSS는 배포하지 않으며 요청 시 무료 원본의 고정 CSS만 메모리에서 비교합니다.
 

@@ -182,12 +182,12 @@
   },
   "marked": {
     "repo": "markedjs/marked",
-    "version": "18.0.11",
+    "version": "18.4.5",
     "license": "MIT",
-    "package": "https://registry.npmjs.org/marked/-/marked-18.0.11.tgz",
-    "integrity": "sha512-HnslJfsZkRPBDJRHvVtAaWlZHEpSu7u8LgQuJCELjRKuWR+hpq4A7sLq3p8HaI9ypVoXDXxV34CsQJEe1+J5Aw==",
+    "package": "https://registry.npmjs.org/marked/-/marked-18.4.5.tgz",
+    "integrity": "sha512-iabnNqolmUQPpe52I8bWvcPRrqf7Ytl5pxF1Yq3X0A1/+qiCQG0Oj4Pj63WwLuryY0E/Uc6hr852m0VfmKfjlA==",
     "files": {
-      "marked.mjs": "05e41134d075ad3a009a748d6c779c3d83cea9b942be911c2d9abade36d1dd31",
+      "marked.mjs": "c2346dc83dd6d400ea5309bb10f8666447e934f6d5cfdb6408adfcf501bd6d13",
       "LICENSE": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c"
     },
     "kind": "vendored",
@@ -202,7 +202,7 @@
     "verify": ["skills/jing-stack/evidence/preview.test.mjs", "tests/test_release.py"],
     "watch": ["src/marked.ts", "LICENSE"],
     "npm": "marked",
-    "rev": "53cb13f13fc13d433269248c5caa255ffa1361ee"
+    "rev": "3ce271c1048aa788e3c7225f9e523c9932e7db89"
   },
   "pstack": {
     "repo": "cursor/plugins",
@@ -238,12 +238,13 @@
   },
   "ecc": {
     "repo": "affaan-m/ECC",
-    "rev": "3f14a103a8694e51c1df9a806217a6d0b5f7a6f7",
+    "rev": "b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
     "license": "MIT",
     "files": ["LICENSE", "skills/coding-standards/SKILL.md", "skills/verification-loop/SKILL.md"],
     "kind": "vendored",
     "track": "head",
-    "usage": "코딩 규칙과 반복 검증 지침 두 편을 GUIDE.md로 보관했다. 적용할 명령은 팀 규칙에서 확인한다.",
+    "originalFiles": {"skills/verification-loop/SKILL.md": "cf417253fe0768476c8a8b6c984ca833932cbe67ed120a0e96890e89bd98d1eb"},
+    "usage": "코딩 규칙과 검증 지침을 GUIDE.md로 보관한다. 검증은 원본 21–44, 216–232행 중 프로젝트의 명령 선택·실행 건수·대상 환경 판정만 참고하며 외부 도구, 스캔 예제와 캐시 설치는 제외한다.",
     "local": [
       "skills/jing-stack/upstream/ecc/LICENSE",
       "skills/jing-stack/upstream/ecc/skills/coding-standards/GUIDE.md",
@@ -320,7 +321,7 @@
   },
   "prior-art-ecc": {
     "repo": "affaan-m/ECC",
-    "rev": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+    "rev": "b5aa19e15c8fd370319ea22f8d1104d42aa0af34",
     "license": "MIT",
     "reference_files": ["skills/search-first/SKILL.md"],
     "usage": "구현 전에 기존 해결책을 찾는 순서만 참고했다. 설치 절차와 원문은 가져오지 않았다.",
@@ -356,7 +357,7 @@
   },
   "prior-art-compound-engineering": {
     "repo": "EveryInc/compound-engineering-plugin",
-    "rev": "e0f0e825bed60dbbee0f3d3a2463e2c6975aea39",
+    "rev": "30b81344b42ba59e26dee1076ed852e482707c1b",
     "license": "MIT",
     "reference_files": ["docs/guides/ce-plan.md"],
     "usage": "구현 범위와 검증 조건을 함께 정리하는 계획 방식을 참고했다. 팀 인계 지침은 자체 작성했다.",
